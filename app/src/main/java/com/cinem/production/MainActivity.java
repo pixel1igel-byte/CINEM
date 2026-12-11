@@ -41,7 +41,7 @@ public class MainActivity extends Activity {
                 });
             }, "CINEM-Portfolio-Import").start();
         }
-        @JavascriptInterface public void downloadPortfolioMedia(String url, String mediaId) {
+        @JavascriptInterface public void downloadPortfolioMedia(String url, String mediaId, String recordId) {
             new Thread(() -> {
                 String localUrl = "";
                 String error = "";
@@ -56,7 +56,7 @@ public class MainActivity extends Activity {
                 runOnUiThread(() -> {
                     if (webView == null) return;
                     String callback = "window.CINEM_MEDIA_SAVED && window.CINEM_MEDIA_SAVED(" +
-                        JSONObject.quote(mediaId) + "," + JSONObject.quote(savedUrl) + "," +
+                        JSONObject.quote(mediaId) + "," + JSONObject.quote(recordId) + "," + JSONObject.quote(savedUrl) + "," +
                         JSONObject.quote(failure) + ")";
                     webView.evaluateJavascript(callback, null);
                 });
