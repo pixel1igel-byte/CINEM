@@ -540,7 +540,7 @@ function talentView(){
  '<section class="portfolio-import"><div class="page-eyebrow">01 / PORTFOLIO IMPORTER</div><h3>Добавить человека по ссылке</h3><p>Скопируй URL профиля или нажми «Поделиться» на сайте и выбери CINEM. Приложение попробует заполнить карточку и найти публичные фото, видео, проекты и контакты прямо на телефоне.</p><div class="import-row"><input id="portfolioUrl" type="url" inputmode="url" placeholder="Behance, ArtStation, сайт, портфолио..."><button class="btn primary" onclick="importPortfolio()" >Найти портфолио</button></div><div class="import-state">Лучше всего работают открытые страницы с метаданными и структурированными данными. Закрытые профили, динамические ленты и площадки с ограничениями API могут требовать авторизацию или ручной экспорт. CINEM не обходит логины, CAPTCHA и запреты площадок.</div><div id="portfolioImportResult"></div></section>'+
  '<div class="section-head"><h2>Сохранённые специалисты</h2><small>'+a.length+' ПРОФИЛЕЙ</small></div><div class="searchline">'+icon('search')+'<input placeholder="Найти специалиста..." oninput="filterModule(\'talent\',this.value)"></div><div class="record-list" id="moduleResults">'+(a.length?a.map(recordRow).join(''):empty('Пока нет профилей','Добавь профиль вручную или импортируй публичную страницу.'))+'</div>';
 }
-let portfolioImportCounter=0;
+let portfolioImportCounter=0,portfolioDownloadQueue=[],portfolioQueueRecordId=null,portfolioQueueTotal=0;
 function importPortfolio(){
  const input=document.getElementById('portfolioUrl'),url=(input?.value||'').trim();
  if(!url){alert('Вставь ссылку на профиль или портфолио.');return}
@@ -603,15 +603,34 @@ function downloadPortfolioMedia(recordId,mediaId){
  const record=get(recordId);if(!record||!native)return;
  const media=(record.data.media||[]).find(x=>x.id===mediaId);if(!media||media.localUrl||media.downloading)return;
  if(!confirm('Сохраняй этот файл только если у тебя есть разрешение или право на локальное использование. Продолжить?'))return;
+ portfolioDownloadQueue=[];portfolioQueueRecordId=null;
  media.downloading=true;saveRecord('talent',record.data,recordId);showRecord(recordId);
  CinemNative.downloadPortfolioMedia(media.url,mediaId,recordId);
+}
+function downloadAllPortfolioMedia(recordId){
+ const record=get(recordId);if(!record||!native)return;
+ const pending=(record.data.media||[]).filter(m=>m.type!=='embed'&&!m.localUrl&&!m.downloading&&m.url).slice(0,20);
+ if(!pending.length){alert('Нет новых файлов для загрузки.');return}
+ if(!confirm('Скачать '+pending.length+' фото/видео на это устройство? Файлы могут занимать много места. Продолжай только если имеешь право сохранять эти материалы.'))return;
+ portfolioDownloadQueue=pending.map(m=>m.id);portfolioQueueRecordId=recordId;portfolioQueueTotal=pending.length;
+ downloadNextPortfolioMedia();
+}
+function downloadNextPortfolioMedia(){
+ const record=get(portfolioQueueRecordId);
+ if(!record||!portfolioDownloadQueue.length){const id=portfolioQueueRecordId;portfolioDownloadQueue=[];portfolioQueueRecordId=null;if(id)showRecord(id);alert('Загрузка портфолио завершена.');return}
+ const mediaId=portfolioDownloadQueue.shift(),media=(record.data.media||[]).find(m=>m.id===mediaId);
+ if(!media||media.localUrl){downloadNextPortfolioMedia();return}
+ media.downloading=true;saveRecord('talent',record.data,portfolioQueueRecordId);
+ CinemNative.downloadPortfolioMedia(media.url,mediaId,portfolioQueueRecordId);
 }
 window.CINEM_MEDIA_SAVED=function(mediaId,recordId,localUrl,error){
  const record=get(recordId);if(!record)return;
  const media=(record.data.media||[]).find(x=>x.id===mediaId);if(!media)return;
  media.downloading=false;if(localUrl)media.localUrl=localUrl;if(error)media.error=error;
- saveRecord('talent',record.data,recordId);showRecord(recordId);
- if(error)alert('Не удалось сохранить медиа: '+error);
+ saveRecord('talent',record.data,recordId);
+ if(portfolioQueueRecordId===recordId){if(error)console.warn('CINEM media import:',error);downloadNextPortfolioMedia();}
+ else showRecord(recordId);
+ if(error&&!portfolioQueueRecordId)alert('Не удалось сохранить медиа: '+error);
 };
 window.CINEM_PORTFOLIO_IMPORT_RESULT=function(requestId,result){
  if(portfolioImportState.requestId!==requestId)return;
@@ -660,7 +679,7 @@ function editRecord(key){const r=get(key);if(r)openForm(r.module,key)}
 function showRecord(key){
  const r=get(key);if(!r)return;const d=r.data||{},meta=MODULES[r.module]||{title:r.module};
  const fields=Object.entries(d).filter(([k,v])=>v&&k!=='media'&&k!=='skills'&&k!=='sameAs').map(([k,v])=>'<div class="detail-cell"><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join('');
- const mediaHtml=r.module==='talent'?((d.portfolioItems||[]).length?'<div class="section-head" style="margin-top:14px"><h2>Проекты из портфолио</h2><small>'+d.portfolioItems.length+' РАБОТ</small></div>'+d.portfolioItems.map(w=>'<div class="record-row"><span class="record-mark">'+icon('clapper')+'</span><div class="record-copy"><b>'+esc(w.title||'Проект')+'</b><small>'+esc(w.description||w.url||'')+'</small></div></div>').join(''):'')+'<div class="section-head" style="margin-top:14px"><h2>Материалы портфолио</h2><small>'+(d.media||[]).length+' ФАЙЛОВ</small></div>'+renderMediaGrid(d.media||[],key,false):'';
+ const mediaHtml=r.module==='talent'?((d.portfolioItems||[]).length?'<div class="section-head" style="margin-top:14px"><h2>Проекты из портфолио</h2><small>'+d.portfolioItems.length+' РАБОТ</small></div>'+d.portfolioItems.map(w=>'<div class="record-row"><span class="record-mark">'+icon('clapper')+'</span><div class="record-copy"><b>'+esc(w.title||'Проект')+'</b><small>'+esc(w.description||w.url||'')+'</small></div></div>').join(''):'')+'<div class="section-head" style="margin-top:14px"><h2>Материалы портфолио</h2><button class="text-link" onclick="downloadAllPortfolioMedia(\''+key+'\')">СКАЧАТЬ НА ТЕЛЕФОН</button></div>'+renderMediaGrid(d.media||[],key,false):'';
  showModal('<div class="modal-head"><div><div class="page-eyebrow">'+meta.title.toUpperCase()+'</div><h2>'+esc(d.name||d.title||d.scene||'Запись')+'</h2><p>Сохранено локально на этом устройстве.</p></div><button class="close" onclick="closeModal()">'+icon('close')+'</button></div><div class="detail-grid">'+fields+'</div>'+mediaHtml+'<div class="form-actions" style="justify-content:space-between"><button class="btn" style="color:var(--red)" onclick="confirmDelete(\''+key+'\')">'+icon('trash')+'Удалить</button><button class="btn primary" onclick="closeModal();editRecord(\''+key+'\')">'+icon('edit')+'Редактировать</button></div>');
 }
 function confirmDelete(key){if(confirm('Удалить эту запись?')){removeRecord(key);closeModal();render()}}
