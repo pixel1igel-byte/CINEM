@@ -42,7 +42,7 @@ public class MainActivity extends Activity {
                 });
             }, "CINEM-Portfolio-Import").start();
         }
-        @JavascriptInterface public void downloadPortfolioMedia(String url, String mediaId, String recordId) {
+        @JavascriptInterface public void openExternalUrl(String url) {\n            try {\n                PortfolioImporter.validatePublicUrl(url);\n                Intent intent = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url));\n                startActivity(intent);\n            } catch (Exception e) {\n                runOnUiThread(() -> Toast.makeText(MainActivity.this, "Ссылка не может быть открыта.", Toast.LENGTH_SHORT).show());\n            }\n        }\n        @JavascriptInterface public void downloadPortfolioMedia(String url, String mediaId, String recordId) {
             new Thread(() -> {
                 String localUrl = "";
                 String error = "";
