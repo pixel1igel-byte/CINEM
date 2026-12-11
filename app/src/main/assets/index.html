@@ -442,6 +442,7 @@ function restoreBackup(){
   readLocal();closeModal();render();alert('Резервная копия восстановлена');
  }catch(e){alert('Не удалось импортировать: '+e.message)}
 }
+window.CINEM_HANDLE_BACK=function(){if(document.querySelector('.modal-bg')){closeModal();return true;}if(page==='project'){navigate('projects');return true;}if(['talent','gear','locations','budget','documents','shots'].includes(page)){navigate('more');return true;}if(page!=='home'){navigate('home');return true;}return false;};
 function render(){
  renderSidebar();renderMobileNav();
  const views={home:dashboard,projects:renderProjects,schedule:renderSchedule,tasks:renderTasks,crew:renderCrew,more:renderResources,project:projectScreen,talent:()=>renderList('talent'),gear:()=>renderList('gear'),locations:()=>renderList('locations'),budget:()=>renderList('budget'),documents:()=>renderList('documents'),shots:()=>renderList('shots')};
