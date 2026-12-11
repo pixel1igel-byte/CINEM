@@ -282,7 +282,7 @@ const MODULES={
  brief:{title:'Бриф и детали',icon:'file-text',group:'PRODUCTION'},
  schedule:{title:'Расписание',icon:'calendar',group:'PRODUCTION'},
  tasks:{title:'Задачи',icon:'check-square',group:'PRODUCTION'},
- crew:{title:'Команда',icon:'users',group:'PRODUCTION'},
+ 
  shots:{title:'Shot list',icon:'aperture',group:'ON SET'},
  gear:{title:'Оборудование',icon:'camera',group:'ON SET'},
  locations:{title:'Локации',icon:'map-pin',group:'ON SET'},
@@ -319,10 +319,11 @@ const ICONS={
 };
 function icon(name,size=16){return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[name]||ICONS.folder)+'</svg>'}
 const SCHEMAS={
+ teams:[['name','Название команды','text',1],['department','Направление','select',['Режиссура','Продюсирование','Камера','Свет','Звук','Арт-департамент','Постпродакшн','Логистика','Универсальная']],['description','Описание команды','textarea']],
  projects:[['name','Название проекта','text',1],['client','Клиент / заказчик','text'],['category','Формат','select',['Фильм','Реклама','Музыкальное видео','Документальный','Событие','Контент']],['status','Этап производства','select',['Разработка','Пре-продакшн','Съёмки','Пост-продакшн','Завершён']],['date','Дата старта','date'],['due','Дата сдачи','date'],['budget','Плановый бюджет (€)','number'],['description','Бриф / описание','textarea']],
  schedule:[['title','Название события','text',1],['project','Проект','project'],['date','Дата','date',1],['time','Время','time'],['location','Место','text'],['type','Тип события','select',['Съёмочный день','Встреча','Рекогносцировка','Подготовка','Дедлайн','Другое']],['notes','Заметки','textarea']],
  tasks:[['title','Задача','text',1],['project','Проект','project'],['assignee','Ответственный','text'],['due','Срок','date'],['priority','Приоритет','select',['Низкий','Обычный','Высокий','Срочно']],['status','Статус','select',['План','В работе','Готово']],['description','Описание','textarea']],
- crew:[['name','Имя и фамилия','text',1],['role','Должность на площадке','text',1],['department','Департамент','select',['Режиссура','Продюсирование','Камера','Свет','Звук','Арт-департамент','Постпродакшн','Логистика','Другое']],['project','Проект','project'],['phone','Телефон','tel'],['email','Email','email'],['rate','Ставка (€)','number'],['notes','Заметки','textarea']],
+ 
  talent:[['name','Имя и фамилия','text',1],['role','Специализация','text',1],['location','Город / страна','text'],['phone','Телефон','tel'],['email','Email','email'],['website','Сайт','url'],['rate','Ставка (€)','number'],['url','Портфолио','url'],['description','Описание профиля','textarea'],['notes','Заметки','textarea']],
  gear:[['name','Название / модель','text',1],['category','Категория','select',['Камера','Оптика','Свет','Звук','Грип','Мониторинг','Другое']],['serial','Серийный номер','text'],['condition','Состояние','select',['Отличное','Хорошее','Требует ремонта','Неисправно']],['status','Доступность','select',['Доступно','Зарезервировано','В аренде','Ремонт']],['vendor','Владелец / поставщик','text'],['rate','Аренда за день (€)','number'],['notes','Комплектация / заметки','textarea']],
  locations:[['name','Название локации','text',1],['address','Адрес','text'],['contact','Контактное лицо','text'],['phone','Телефон','tel'],['type','Тип','select',['Интерьер','Экстерьер','Студия','Павильон','Другое']],['notes','Разрешения и заметки','textarea']],
@@ -334,10 +335,10 @@ let records=[],activeProjectId=localStorage.getItem('cinem_active_project')||nul
 let portfolioImportState={requestId:null,url:'',status:'idle',result:null};
 const native=!!(window.CinemNative&&CinemNative.platform()==='android-sqlite');
 const GROUPS=[
- {title:'НАЧАЛО',items:['overview','projects']},
- {title:'ПРОИЗВОДСТВО',items:['brief','schedule','tasks','crew']},
+ {title:'СТУДИЯ',items:['projects','people','teams']},
+ {title:'ПРОИЗВОДСТВО',items:['brief','schedule','tasks']},
  {title:'СЪЁМОЧНАЯ ПЛОЩАДКА',items:['shots','gear','locations']},
- {title:'УПРАВЛЕНИЕ',items:['budget','documents','talent']}
+ {title:'УПРАВЛЕНИЕ',items:['budget','documents']}
 ];
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function id(){return 'cn_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7)}
