@@ -276,7 +276,9 @@ svg{display:block}
 <script>
 const MODULES={
  overview:{title:'Обзор',icon:'home',group:'START'},
- projects:{title:'Проекты',icon:'clapper',group:'START'},
+ projects:{title:'Проекты',icon:'clapper',group:'STUDIO'},
+  people:{title:'Люди',icon:'user-round',group:'STUDIO'},
+  teams:{title:'Команды',icon:'users',group:'STUDIO'},
  brief:{title:'Бриф и детали',icon:'file-text',group:'PRODUCTION'},
  schedule:{title:'Расписание',icon:'calendar',group:'PRODUCTION'},
  tasks:{title:'Задачи',icon:'check-square',group:'PRODUCTION'},
@@ -429,7 +431,7 @@ function renderChannelPane(){
    const meta=MODULES[k];let num='';
    if(k==='projects')num=projects().length||'';
    else if(k==='tasks'){let n=scope('tasks').filter(t=>!done(data(t,'status'))).length;num=n||''}
-   else if(['schedule','crew','shots','gear','locations','budget','documents','talent'].includes(k)){let n=scope(k).length;num=n||''}
+   else if(['schedule','shots','gear','locations','budget','documents','people','teams'].includes(k)){let n=scope(k).length;num=n||''}
    return '<button class="channel-row '+(channel===k?'active':'')+'" onclick="openChannel(\''+k+'\')">'+icon(meta.icon)+'<span>'+meta.title+'</span>'+(num?'<small class="count">'+num+'</small>':'')+'</button>';
   }).join('');
   return '<section class="channel-group"><div class="group-head">'+g.title+'<button onclick="quickCreate()" title="Добавить">'+icon('plus',12)+'</button></div>'+items+'</section>';
@@ -534,11 +536,18 @@ function listView(module){
  '<div class="searchline">'+icon('search')+'<input placeholder="Поиск по разделу..." oninput="filterModule(\''+module+'\',this.value)"></div><div class="record-list" id="moduleResults">'+(a.length?a.map(recordRow).join(''):empty('Раздел пока пуст','Добавь первую запись в эту базу.','<button class="btn primary" onclick="openForm(\''+module+'\')">'+icon('plus')+'Добавить</button>'))+'</div>';
 }
 
-function talentView(){
- const a=scope('talent').slice().reverse();
- return pageHeader('TALENT DATABASE','Портфолио специалистов','Собирай профили артистов, операторов, монтажёров и других специалистов в единой локальной базе.','<button class="btn" onclick="openForm(\'talent\')">'+icon('plus')+'Вручную</button>')+
- '<section class="portfolio-import"><div class="page-eyebrow">01 / PORTFOLIO IMPORTER</div><h3>Добавить человека по ссылке</h3><p>Скопируй URL профиля или нажми «Поделиться» на сайте и выбери CINEM. Приложение попробует заполнить карточку и найти публичные фото, видео, проекты и контакты прямо на телефоне.</p><div class="import-row"><input id="portfolioUrl" type="url" inputmode="url" placeholder="Behance, ArtStation, сайт, портфолио..."><button class="btn primary" onclick="importPortfolio()" >Найти портфолио</button></div><div class="import-state">Лучше всего работают открытые страницы с метаданными и структурированными данными. Закрытые профили, динамические ленты и площадки с ограничениями API могут требовать авторизацию или ручной экспорт. CINEM не обходит логины, CAPTCHA и запреты площадок.</div><div id="portfolioImportResult"></div></section>'+
- '<div class="section-head"><h2>Сохранённые специалисты</h2><small>'+a.length+' ПРОФИЛЕЙ</small></div><div class="searchline">'+icon('search')+'<input placeholder="Найти специалиста..." oninput="filterModule(\'talent\',this.value)"></div><div class="record-list" id="moduleResults">'+(a.length?a.map(recordRow).join(''):empty('Пока нет профилей','Добавь профиль вручную или импортируй публичную страницу.'))+'</div>';
+function peopleView(){
+  const a=[...all('talent'),...all('crew')].slice().reverse();
+  return pageHeader('PEOPLE DIRECTORY','Люди','Единая база специалистов. Импортируй портфолио один раз, затем добавляй людей в любые команды.','<button class="btn primary" onclick="openForm(\'talent\')">'+icon('plus')+'Добавить человека</button>')+
+  '<section class="portfolio-import"><div class="page-eyebrow">01 / IMPORT TALENT</div><h3>Импорт по ссылке</h3><p>Вставь ссылку на портфолио или поделись страницей с CINEM.</p><div class="import-row"><input id="portfolioUrl" type="url" inputmode="url" placeholder="Behance, ArtStation, сайт..."><button class="btn primary" onclick="importPortfolio()">Найти портфолио</button></div><div id="portfolioImportResult"></div></section>'+
+  '<div class="section-head"><h2>Все люди</h2><small>'+a.length+' СПЕЦИАЛИСТОВ</small></div><div class="searchline">'+icon('search')+'<input placeholder="Найти человека..." oninput="filterPeople(this.value)"></div><div class="record-list" id="peopleResults">'+(a.length?a.map(recordRow).join(''):empty('Пока никого нет','Добавь человека вручную или импортируй портфолио.'))+'</div>';
+}
+function filterPeople(q){const a=[...all('talent'),...all('crew')].filter(r=>JSON.stringify(r.data).toLowerCase().includes(q.toLowerCase()));document.getElementById('peopleResults').innerHTML=a.length?a.map(recordRow).join(''):empty('Ничего не найдено','Попробуй изменить запрос.')}
+function allPeople(){return [...all('talent'),...all('crew')]}
+function teamsView(){
+ const a=all('teams').slice().reverse();
+ return pageHeader('TEAM MANAGEMENT','Команды','Создавай команды отдельно от людей и назначай их на проекты.','<button class="btn primary" onclick="openForm(\'teams\')">'+icon('plus')+'Создать команду</button>')+
+ '<div class="record-list">'+(a.length?a.map(t=>'<div class="record-row"><span class="record-mark">'+icon('users')+'</span><div class="record-copy" onclick="showRecord(\''+t.id+'\')"><b>'+esc(t.data.name||'Команда')+'</b><small>'+esc(t.data.department||'Без направления')+' · '+(t.data.personIds||[]).length+' участников</small></div><button class="tool-icon" onclick="showRecord(\''+t.id+'\')">'+icon('arrow-up-right')+'</button></div>').join(''):empty('Команд пока нет','Создай первую команду и добавь в неё людей.'))+'</div>';
 }
 let portfolioImportCounter=0,portfolioDownloadQueue=[],portfolioQueueRecordId=null,portfolioQueueTotal=0;
 function importPortfolio(){
@@ -646,7 +655,7 @@ window.CINEM_IMPORT_SHARED_URL=function(url){
 
 function filterModule(module,q){const a=scope(module).slice().reverse().filter(r=>JSON.stringify(r.data).toLowerCase().includes(q.toLowerCase()));const target=document.getElementById('moduleResults');if(target)target.innerHTML=a.length?a.map(recordRow).join(''):empty('Ничего не найдено','Измени поисковый запрос.')}
 function renderContent(){
- const views={overview,projects:projectsView,brief:briefView,schedule:scheduleView,tasks:tasksView,crew:crewView,shots:()=>listView('shots'),gear:()=>listView('gear'),locations:()=>listView('locations'),budget:()=>listView('budget'),documents:()=>listView('documents'),talent:talentView};
+ const views={overview,projects:projectsView,people:peopleView,teams:teamsView,brief:briefView,schedule:scheduleView,tasks:tasksView,shots:()=>listView('shots'),gear:()=>listView('gear'),locations:()=>listView('locations'),budget:()=>listView('budget'),documents:()=>listView('documents')};
  const title=MODULES[channel]?.title||'Обзор';
  document.getElementById('mainHead').innerHTML='<div class="head-left"><button class="back-channels" onclick="showChannels()">'+icon('arrow')+'</button><span class="channel-hash">'+(channel==='overview'?'⌂':'#')+'</span><div class="main-title"><strong>'+title+'</strong><small>'+esc(activeWorkspaceName())+' · LOCAL WORKSPACE</small></div></div><div class="head-actions"><button class="head-action optional" onclick="globalSearch()" title="Поиск">'+icon('search')+'</button><button class="head-action" onclick="quickCreate()" title="Создать">'+icon('plus')+'</button></div>';
  document.getElementById('content').innerHTML='<div class="content-inner">'+(views[channel]||overview)()+'</div>';
@@ -686,7 +695,7 @@ function confirmDelete(key){if(confirm('Удалить эту запись?')){r
 function showModal(content){document.getElementById('modalHost').innerHTML='<div class="modal-backdrop" onclick="if(event.target===this)closeModal()"><div class="modal">'+content+'</div></div>'}
 function closeModal(){document.getElementById('modalHost').innerHTML=''}
 function quickCreate(){
- const keys=['projects','schedule','tasks','crew','shots','budget'];
+ const keys=['projects','talent','teams','schedule','tasks','shots','budget'];
  showModal('<div class="modal-head"><div><div class="page-eyebrow">QUICK CREATE</div><h2>Что добавим?</h2><p>Выбери тип рабочей записи.</p></div><button class="close" onclick="closeModal()">'+icon('close')+'</button></div><div class="record-list">'+keys.map(k=>'<button class="library-link" onclick="closeModal();openForm(\''+k+'\')"><span class="record-mark">'+icon(MODULES[k].icon)+'</span><span class="copy"><b>'+MODULES[k].title+'</b><small>Добавить в '+esc(activeWorkspaceName())+'</small></span>'+icon('arrow-up-right')+'</button>').join('')+'</div>');
 }
 function globalSearch(){
