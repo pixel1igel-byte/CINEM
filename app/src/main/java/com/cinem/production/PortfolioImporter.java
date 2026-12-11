@@ -167,7 +167,7 @@ public final class PortfolioImporter {
         String email = first(meta, "email", "profile:email");
         String phone = first(meta, "telephone", "phone", "profile:phone_number");
         String location = first(meta, "og:locality", "profile:location", "location");
-        String website = first(meta, "profile:website", "website", "og:url");
+        String website = first(meta, "profile:website", "website");
         String name = first(meta, "profile:first_name");
         String lastName = first(meta, "profile:last_name");
         if (!lastName.isEmpty()) name = (name + " " + lastName).trim();
@@ -185,12 +185,14 @@ public final class PortfolioImporter {
             appendValues(sameAs, person.opt("sameAs"));
         }
         appendKeywords(skills, first(meta, "keywords"));
+        if (role.isEmpty()) role = inferRole(description, title, first(meta, "keywords"), skills);
         String canonical = canonicalUrl(html, page.url.toString());
         JSONArray socialLinks = extractSocialLinks(html, page.url);
         appendSocialValues(socialLinks, person == null ? null : person.opt("sameAs"), page.url);
         appendSocialValues(socialLinks, sameAs, page.url);
         JSONArray portfolioItems = extractPortfolioItems(html, page.url);
-        String avatar = first(meta, "og:image", "twitter:image", "image");
+        String avatar = person == null ? "" : valueOf(person.opt("image"));
+        if (avatar.isEmpty()) avatar = first(meta, "profile:image", "twitter:image", "image", "og:image");
         JSONArray media = new JSONArray();
         Set<String> used = new HashSet<>();
         addMedia(media, used, "image", avatar, "", "Обложка / фото профиля", page.url);
@@ -253,6 +255,7 @@ public final class PortfolioImporter {
         result.put("phone", clean(phone));
         result.put("location", clean(location));
         result.put("website", clean(website));
+        result.put("profileImage", clean(avatar));
         result.put("skills", skills);
         result.put("sameAs", sameAs);
         result.put("socialLinks", socialLinks);
@@ -288,20 +291,7 @@ public final class PortfolioImporter {
         try {
             String host=new URL(resolved).getHost().toLowerCase(Locale.ROOT);
             String baseHost=base.getHost().toLowerCase(Locale.ROOT);
-            if(host.isEmpty() || host.equals(baseHost) || host.endsWith("." + baseHost)) return;
-            boolean social=host.equals("facebook.com") || host.endsWith(".facebook.com") ||
-                host.equals("instagram.com") || host.endsWith(".instagram.com") ||
-                host.equals("youtube.com") || host.endsWith(".youtube.com") || host.equals("youtu.be") ||
-                host.equals("vimeo.com") || host.endsWith(".vimeo.com") ||
-                host.equals("tiktok.com") || host.endsWith(".tiktok.com") ||
-                host.equals("x.com") || host.endsWith(".x.com") ||
-                host.equals("twitter.com") || host.endsWith(".twitter.com") ||
-                host.equals("behance.net") || host.endsWith(".behance.net") ||
-                host.equals("dribbble.com") || host.endsWith(".dribbble.com") ||
-                host.equals("linkedin.com") || host.endsWith(".linkedin.com") ||
-                host.equals("github.com") || host.endsWith(".github.com") ||
-                host.equals("threads.net") || host.endsWith(".threads.net");
-            if(!social) return;
+            if(host.isEmpty() || sameSiteHost(host, baseHost) || !isSocialHost(host)) return;
             for(int i=0;i<out.length();i++) if(resolved.equalsIgnoreCase(out.optString(i))) return;
             if(out.length()<20) out.put(resolved);
         } catch(Exception ignored) {}
@@ -316,18 +306,65 @@ public final class PortfolioImporter {
             String resolved = resolve(base.toString(), href);
             String host;
             try { host = new URL(resolved).getHost().toLowerCase(Locale.ROOT); } catch (Exception e) { continue; }
-            if (host.isEmpty() || host.equals(base.getHost().toLowerCase(Locale.ROOT))) continue;
-            if (host.contains("facebook.com") || host.contains("instagram.com") ||
-                host.contains("youtube.com") || host.equals("youtu.be") ||
-                host.contains("vimeo.com") || host.contains("tiktok.com") ||
-                host.contains("x.com") || host.contains("twitter.com") ||
-                host.contains("behance.net") || host.contains("dribbble.com") ||
-                host.contains("artstation.com") || host.contains("linkedin.com") ||
-                host.contains("github.com") || host.contains("threads.net")) {
-                if (seen.add(resolved)) out.put(resolved);
-            }
+            if (host.isEmpty() || sameSiteHost(host, base.getHost().toLowerCase(Locale.ROOT))) continue;
+            if (isSocialHost(host) && seen.add(resolved)) out.put(resolved);
         }
         return out;
+    }
+
+    private static boolean sameSiteHost(String host, String baseHost) {
+        if (host.equals(baseHost) || host.endsWith("." + baseHost) || baseHost.endsWith("." + host)) return true;
+        String[] a = host.split("\\.");
+        String[] b = baseHost.split("\\.");
+        if (a.length >= 2 && b.length >= 2) {
+            return (a[a.length - 2] + "." + a[a.length - 1]).equals(b[b.length - 2] + "." + b[b.length - 1]);
+        }
+        return false;
+    }
+
+    private static boolean isSocialHost(String host) {
+        return host.equals("facebook.com") || host.endsWith(".facebook.com") ||
+            host.equals("instagram.com") || host.endsWith(".instagram.com") ||
+            host.equals("youtube.com") || host.endsWith(".youtube.com") || host.equals("youtu.be") ||
+            host.equals("vimeo.com") || host.endsWith(".vimeo.com") ||
+            host.equals("tiktok.com") || host.endsWith(".tiktok.com") ||
+            host.equals("x.com") || host.endsWith(".x.com") ||
+            host.equals("twitter.com") || host.endsWith(".twitter.com") ||
+            host.equals("linkedin.com") || host.endsWith(".linkedin.com") ||
+            host.equals("github.com") || host.endsWith(".github.com") ||
+            host.equals("threads.net") || host.endsWith(".threads.net") ||
+            host.equals("t.me") || host.endsWith(".t.me") ||
+            host.equals("telegram.me") || host.endsWith(".telegram.me");
+    }
+
+    private static String inferRole(String description, String title, String keywords, JSONArray skills) {
+        String source = ((description == null ? "" : description) + " " + (title == null ? "" : title) +
+            " " + (keywords == null ? "" : keywords) + " " + (skills == null ? "" : skills.toString())).toLowerCase(Locale.ROOT);
+        StringBuilder role = new StringBuilder();
+        String[][] groups = {
+            {"filmmaker|film maker|videographer|video production|cinematograph|director of photography|\\bdp\\b", "Filmmaker"},
+            {"motion design|motion designer|motion graphics|after effects", "Motion Designer"},
+            {"stage design|stage designer|scenograph", "Stage Designer"},
+            {"environment artist|environment design|level artist", "Environment Artist"},
+            {"3d artist|3d modeling|3d model|blender|maya|cinema 4d", "3D Artist"},
+            {"concept artist|concept art", "Concept Artist"},
+            {"illustrator|illustration|digital painting", "Illustrator"},
+            {"graphic design|graphic designer|visual identity|branding", "Graphic Designer"},
+            {"ui/ux|ux designer|ui designer|product designer", "UI/UX Designer"},
+            {"photograph|photographer|photography", "Photographer"},
+            {"video editor|video editing|post-production|colorist", "Video Editor"},
+            {"animator|animation|2d animation|3d animation", "Animator"},
+            {"sound designer|audio engineer|composer|music producer", "Sound Designer"},
+            {"game designer|game developer|unreal engine|unity", "Game Developer"}
+        };
+        for (String[] group : groups) {
+            if (Pattern.compile("(?i)(?:" + group[0] + ")").matcher(source).find()) {
+                if (role.length() > 0) role.append(" · ");
+                role.append(group[1]);
+                if (role.length() > 100) break;
+            }
+        }
+        return role.toString();
     }
 
     private static JSONArray extractPortfolioItems(String html, URL base) {
