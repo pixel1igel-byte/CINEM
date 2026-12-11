@@ -187,6 +187,8 @@ public final class PortfolioImporter {
         appendKeywords(skills, first(meta, "keywords"));
         String canonical = canonicalUrl(html, page.url.toString());
         JSONArray socialLinks = extractSocialLinks(html, page.url);
+        appendValues(socialLinks, person == null ? null : person.opt("sameAs"));
+        appendValues(socialLinks, sameAs);
         JSONArray portfolioItems = extractPortfolioItems(html, page.url);
         String avatar = first(meta, "og:image", "twitter:image", "image");
         JSONArray media = new JSONArray();
@@ -204,7 +206,7 @@ public final class PortfolioImporter {
             String src = first(attrs, "src", "data-src", "data-lazy-src", "data-original");
             String titleAttr = first(attrs, "alt", "title");
             if ("img".equals(kind)) {
-                if (src.isEmpty()) src = firstSrcset(attrs.optString("srcset"));
+                if (src.isEmpty()) src = firstSrcset(first(attrs, "srcset", "data-srcset"));
                 addMedia(media, used, "image", src, "", titleAttr, page.url);
             } else if ("video".equals(kind)) {
                 String poster = first(attrs, "poster");
@@ -449,8 +451,18 @@ public final class PortfolioImporter {
 
     private static String firstSrcset(String srcset) {
         if (srcset == null || srcset.trim().isEmpty()) return "";
-        String first = srcset.split(",")[0].trim();
-        return first.split("\\s+")[0];
+        String[] candidates = srcset.split(",");
+        String best = candidates[candidates.length - 1].trim();
+        return best.split("\\s+")[0];
+    }
+
+    private static String addressOf(Object value) {
+        if (value instanceof JSONObject) {
+            JSONObject a=(JSONObject)value;
+            String joined=String.join(", ", new String[]{first(a,"streetAddress"),first(a,"addressLocality"),first(a,"addressRegion"),first(a,"postalCode"),first(a,"addressCountry")}.length==0?new String[0]:java.util.Arrays.stream(new String[]{first(a,"streetAddress"),first(a,"addressLocality"),first(a,"addressRegion"),first(a,"postalCode"),first(a,"addressCountry")}).filter(v->!v.isEmpty()).toArray(String[]::new));
+            return joined;
+        }
+        return valueOf(value);
     }
 
     private static boolean isVideoEmbed(String src) {
