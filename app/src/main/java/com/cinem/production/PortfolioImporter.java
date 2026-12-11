@@ -95,7 +95,37 @@ public final class PortfolioImporter {
             throw new Exception("Не удалось определить имя пользователя ArtStation из ссылки.");
         }
         String root = "https://www.artstation.com/users/" + username;
-        JSONObject profile = fetchJson(new URL(root + "/quick.json"), profileUrl.toString());
+        JSONObject profile;
+        try {
+            profile = fetchJson(new URL(root + "/quick.json"), profileUrl.toString());
+        } catch (Exception apiError) {
+            // Respect ArtStation access controls; fall back only to the supplied public HTML page.
+            try {
+                Page page = fetchPage(profileUrl);
+                JSONObject fallback = parsePage(page, "artstation");
+                JSONObject meta = extractMeta(page.html);
+                String avatar = profileImageFromHtml(page.html, page.url, meta);
+                String cover = first(meta, "og:image", "twitter:image");
+                fallback.put("profileImage", avatar);
+                fallback.put("coverImage", cover);
+                JSONArray fallbackMedia = fallback.optJSONArray("media");
+                if (fallbackMedia == null) fallbackMedia = new JSONArray();
+                Set<String> fallbackSeen = new HashSet<>();
+                for (int i = 0; i < fallbackMedia.length(); i++) {
+                    JSONObject item = fallbackMedia.optJSONObject(i);
+                    if (item != null) fallbackSeen.add(item.optString("url"));
+                }
+                addMedia(fallbackMedia, fallbackSeen, "image", cover, "", "Обложка профиля", page.url);
+                fallback.put("media", fallbackMedia);
+                fallback.put("mediaCount", fallbackMedia.length());
+                fallback.put("notice", "ArtStation ограничил JSON-запрос. Импортированы только данные и изображения, доступные в HTML страницы; динамические работы могут отсутствовать.");
+                return fallback;
+            } catch (Exception htmlError) {
+                throw new Exception("ArtStation ограничил доступ к данным профиля (JSON: " +
+                    safeMessage(apiError) + "; HTML: " + safeMessage(htmlError) +
+                    "). Автоматический импорт недоступен. Можно открыть профиль и заполнить карточку вручную или импортировать доступный экспорт.");
+            }
+        }
         String name = first(profile, "full_name", "name", "username");
         String role = first(profile, "headline", "job_title", "occupation");
         String description = first(profile, "about", "bio", "description", "summary");
@@ -305,6 +335,18 @@ public final class PortfolioImporter {
             }
         }
         throw new Exception("Не удалось открыть страницу.");
+    }
+
+    private static JSONObject extractMeta(String html) throws Exception {
+        JSONObject meta = new JSONObject();
+        Matcher matcher = Pattern.compile("(?is)<meta\\b[^>]*>").matcher(html);
+        while (matcher.find()) {
+            JSONObject attrs = attributes(matcher.group());
+            String key = first(attrs, "property", "name", "itemprop");
+            String value = first(attrs, "content");
+            if (!key.isEmpty() && !value.isEmpty()) meta.put(key.toLowerCase(Locale.ROOT), clean(value));
+        }
+        return meta;
     }
 
     private static JSONObject parsePage(Page page, String platform) throws Exception {
