@@ -705,9 +705,11 @@ function showRecord(key){
 function confirmDelete(key){if(confirm('Удалить эту запись?')){removeRecord(key);closeModal();render()}}
 function showModal(content){document.getElementById('modalHost').innerHTML='<div class="modal-backdrop" onclick="if(event.target===this)closeModal()"><div class="modal">'+content+'</div></div>'}
 function closeModal(){document.getElementById('modalHost').innerHTML=''}
+function quickCreateOpen(el){const k=el.dataset.module;closeModal();openForm(k==='people'?'talent':k)}
 function quickCreate(){
- const keys=['projects','talent','teams','schedule','tasks','shots','budget'];
- showModal('<div class="modal-head"><div><div class="page-eyebrow">QUICK CREATE</div><h2>Что добавим?</h2><p>Выбери тип рабочей записи.</p></div><button class="close" onclick="closeModal()">'+icon('close')+'</button></div><div class="record-list">'+keys.map(k=>'<button class="library-link" onclick="closeModal();openForm(\''+k+'\')"><span class="record-mark">'+icon(MODULES[k].icon)+'</span><span class="copy"><b>'+MODULES[k].title+'</b><small>Добавить в '+esc(activeWorkspaceName())+'</small></span>'+icon('arrow-up-right')+'</button>').join('')+'</div>');
+ const keys=['projects','people','teams','schedule','tasks','shots','budget'];
+ const rows=keys.map(k=>'<button class="library-link" data-module="'+k+'" onclick="quickCreateOpen(this)"><span class="record-mark">'+icon(MODULES[k].icon)+'</span><span class="copy"><b>'+MODULES[k].title+'</b><small>Добавить в '+esc(activeWorkspaceName())+'</small></span>'+icon('arrow-up-right')+'</button>').join('');
+ showModal('<div class="modal-head"><div><div class="page-eyebrow">QUICK CREATE</div><h2>Что добавим?</h2><p>Выбери функцию CINEM.</p></div><button class="close" onclick="closeModal()">'+icon('close')+'</button></div><div class="record-list">'+rows+'</div>');
 }
 function globalSearch(){
  showModal('<div class="modal-head"><div><div class="page-eyebrow">CINEM INDEX</div><h2>Поиск по пространству</h2><p>Проекты, люди, задачи и съёмочные материалы.</p></div><button class="close" onclick="closeModal()">'+icon('close')+'</button></div><div class="searchline">'+icon('search')+'<input id="globalQuery" placeholder="Начни вводить..." oninput="searchEverywhere(this.value)"></div><div id="globalResults" class="record-list"></div>');
