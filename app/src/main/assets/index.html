@@ -652,7 +652,7 @@ function openForm(module,key=null){
  }).join('');
  showModal('<div class="modal-head"><div><div class="page-eyebrow">'+MODULES[module].title.toUpperCase()+'</div><h2>'+(current?'Изменить запись':'Новая запись')+'</h2><p>Данные останутся в локальном хранилище CINEM.</p></div><button class="close" onclick="closeModal()">'+icon('close')+'</button></div><form id="recordForm"><div class="form-grid">'+html+'</div><div class="form-actions"><button type="button" class="btn" onclick="closeModal()">Отмена</button><button class="btn primary" type="submit">Сохранить '+icon('arrow',12)+'</button></div></form>');
  document.getElementById('recordForm').onsubmit=e=>{
-  e.preventDefault();try{const saved=saveRecord(module,Object.fromEntries(new FormData(e.target)),key);closeModal();if(module==='projects'&&!key){activeProjectId=saved.id;localStorage.setItem('cinem_active_project',saved.id);channel='overview';mobileInContent=true}render()}catch(err){alert(err.message)}
+  e.preventDefault();try{const submitted=Object.fromEntries(new FormData(e.target));const merged=current?{...current.data,...submitted}:submitted;const saved=saveRecord(module,merged,key);closeModal();if(module==='projects'&&!key){activeProjectId=saved.id;localStorage.setItem('cinem_active_project',saved.id);channel='overview';mobileInContent=true}render()}catch(err){alert(err.message)}
  };
 }
 function editRecord(key){const r=get(key);if(r)openForm(r.module,key)}
