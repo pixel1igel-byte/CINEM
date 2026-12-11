@@ -533,9 +533,95 @@ function listView(module){
  return pageHeader(meta.group,meta.title,descriptions[module]||'Рабочая база CINEM.','<button class="btn primary" onclick="openForm(\''+module+'\')">'+icon('plus')+'Добавить</button>')+
  '<div class="searchline">'+icon('search')+'<input placeholder="Поиск по разделу..." oninput="filterModule(\''+module+'\',this.value)"></div><div class="record-list" id="moduleResults">'+(a.length?a.map(recordRow).join(''):empty('Раздел пока пуст','Добавь первую запись в эту базу.','<button class="btn primary" onclick="openForm(\''+module+'\')">'+icon('plus')+'Добавить</button>'))+'</div>';
 }
+
+function talentView(){
+ const a=scope('talent').slice().reverse();
+ return pageHeader('TALENT DATABASE','Портфолио специалистов','Вставь ссылку на публичный профиль. CINEM соберёт доступные данные и медиа, покажет результат для проверки и сохранит в локальную базу.','<button class="btn" onclick="openForm(\'talent\')">'+icon('plus')+'Вручную</button>')+
+ '<section class="portfolio-import"><div class="page-eyebrow">01 / PORTFOLIO IMPORTER</div><h3>Импортировать профиль</h3><p>Вставь URL личного сайта или публичного портфолио. Импорт выполняется на самом телефоне — без прокси и облачного сервера.</p><div class="import-row"><input id="portfolioUrl" type="url" inputmode="url" placeholder="https://portfolio.example.com/..."><button class="btn primary" onclick="importPortfolio()">Импортировать</button></div><div class="import-state">Поддерживаются публичные страницы с Open Graph, Schema.org и доступными ссылками на медиа. Для некоторых площадок автоматический сбор запрещён или доступен только через одобренный API.</div><div id="portfolioImportResult"></div></section>'+
+ '<div class="section-head"><h2>Сохранённые специалисты</h2><small>'+a.length+' ПРОФИЛЕЙ</small></div><div class="searchline">'+icon('search')+'<input placeholder="Найти специалиста..." oninput="filterModule(\'talent\',this.value)"></div><div class="record-list" id="moduleResults">'+(a.length?a.map(recordRow).join(''):empty('Пока нет профилей','Добавь профиль вручную или импортируй публичную страницу.'))+'</div>';
+}
+let portfolioImportCounter=0;
+function importPortfolio(){
+ const input=document.getElementById('portfolioUrl'),url=(input?.value||'').trim();
+ if(!url){alert('Вставь ссылку на профиль или портфолио.');return}
+ if(!native||!window.CinemNative?.importPortfolio){setImportMessage('Автоматический импорт доступен в установленной Android-версии CINEM.');return}
+ try{new URL(url)}catch(e){setImportMessage('Похоже, ссылка указана некорректно.');return}
+ const requestId='portfolio_'+Date.now()+'_'+(++portfolioImportCounter);
+ portfolioImportState={requestId,url,status:'loading',result:null};
+ renderImportResult();
+ CinemNative.importPortfolio(url,requestId);
+}
+function setImportMessage(message){
+ const box=document.getElementById('portfolioImportResult');if(box)box.innerHTML='<div class="import-state">'+esc(message)+'</div>';
+}
+function renderImportResult(){
+ const box=document.getElementById('portfolioImportResult');if(!box)return;
+ const state=portfolioImportState;
+ if(state.status==='loading'){box.innerHTML='<div class="import-state">Читаю публичную страницу на устройстве… Это может занять несколько секунд.</div>';return}
+ const result=state.result;if(!result)return;
+ if(!result.ok){
+  const restricted=result.code==='platform_restricted';
+  box.innerHTML=(restricted?'<div class="import-restricted">'+esc(result.message)+'</div>':'<div class="import-state">'+esc(result.message||'Не удалось импортировать страницу.')+'</div>')+
+   '<div class="import-actions"><button class="btn primary" onclick="saveRestrictedPortfolio()">'+icon('plus')+'Создать карточку вручную</button><button class="btn" onclick="openExternalPortfolio()">Открыть профиль</button></div>';
+  return;
+ }
+ const skills=Array.isArray(result.skills)?result.skills:[];
+ box.innerHTML='<div class="import-preview"><div class="page-eyebrow">02 / FOUND ON PAGE · '+esc((result.platform||'website').toUpperCase())+'</div><h4>'+esc(result.name||result.title||'Профиль без имени')+'</h4><div class="role">'+esc(result.role||'Профессия не определена автоматически')+'</div><div class="desc">'+esc(result.description||'Описание не найдено в открытых метаданных.')+'</div>'+(skills.length?'<div class="media-note">Навыки: '+esc(skills.join(' · '))+'</div>':'')+'<div class="media-note">'+(result.media?.length||0)+' материалов обнаружено на странице</div>'+renderMediaGrid(result.media||[],null,true)+'<div class="import-actions"><button class="btn primary" onclick="saveImportedPortfolio()">'+icon('check')+'Сохранить профиль</button><button class="btn" onclick="openExternalPortfolio()">Проверить оригинал</button></div><div class="media-note">'+esc(result.notice||'Проверь данные перед сохранением.')+'</div></div>';
+}
+function renderMediaGrid(items,recordId,preview){
+ if(!items||!items.length)return '<div class="media-note">Фото и видео не обнаружены в доступной HTML-разметке.</div>';
+ return '<div class="media-grid">'+items.slice(0,18).map(item=>{
+  const src=item.localUrl||item.url||'',type=item.type||'image',id=item.id||'';
+  let media=type==='video'?'<video controls preload="none" '+(item.poster?'poster="'+esc(item.poster)+'"':'')+' src="'+esc(src)+'"></video>':type==='embed'?'<iframe loading="lazy" src="'+esc(src)+'" allow="fullscreen; picture-in-picture" sandbox="allow-scripts allow-same-origin allow-presentation"></iframe>':'<img loading="lazy" src="'+esc(src)+'" alt="'+esc(item.title||'Portfolio image')+'">';
+  return '<div class="media-card">'+media+'<div class="media-caption">'+esc(item.title||type.toUpperCase())+'</div>'+(preview?'':'<div class="media-ops">'+(item.localUrl?'<span class="status green">СОХРАНЕНО</span>':'<button class="btn" onclick="downloadPortfolioMedia(\''+recordId+'\',\''+id+'\')">'+icon('download',10)+'На телефон</button>')+'</div>')+'</div>';
+ }).join('')+'</div>';
+}
+function saveImportedPortfolio(){
+ const r=portfolioImportState.result;if(!r||!r.ok)return;
+ const media=(r.media||[]).map((m,i)=>({...m,id:m.id||('media_'+i)}));
+ const note=[r.description||'',Array.isArray(r.skills)&&r.skills.length?'Навыки: '+r.skills.join(', '):'',Array.isArray(r.sameAs)&&r.sameAs.length?'Ссылки: '+r.sameAs.join(', '):''].filter(Boolean).join('\\n\\n');
+ const saved=saveRecord('talent',{name:r.name||r.title||'Новый специалист',role:r.role||'',email:r.email||'',phone:r.phone||'',url:r.url||portfolioImportState.url,notes:note,description:r.description||'',skills:r.skills||[],media,sourcePlatform:r.platform||'website',importedAt:new Date().toISOString()},null);
+ portfolioImportState={requestId:null,url:'',status:'idle',result:null};
+ render();showRecord(saved.id);
+}
+function saveRestrictedPortfolio(){
+ const r=portfolioImportState.result||{},url=r.url||portfolioImportState.url,platform=r.platform||'website';
+ const saved=saveRecord('talent',{name:'Новый специалист',role:'',url,notes:r.message||'Заполнить вручную.',media:[],sourcePlatform:platform},null);
+ portfolioImportState={requestId:null,url:'',status:'idle',result:null};
+ render();openForm('talent',saved.id);
+}
+function openExternalPortfolio(){
+ const url=portfolioImportState.result?.url||portfolioImportState.url;
+ if(url)window.open(url,'_blank','noopener');
+}
+function downloadPortfolioMedia(recordId,mediaId){
+ const record=get(recordId);if(!record||!native)return;
+ const media=(record.data.media||[]).find(x=>x.id===mediaId);if(!media||media.localUrl||media.downloading)return;
+ media.downloading=true;saveRecord('talent',record.data,recordId);showRecord(recordId);
+ CinemNative.downloadPortfolioMedia(media.url,mediaId,recordId);
+}
+window.CINEM_MEDIA_SAVED=function(mediaId,recordId,localUrl,error){
+ const record=get(recordId);if(!record)return;
+ const media=(record.data.media||[]).find(x=>x.id===mediaId);if(!media)return;
+ media.downloading=false;if(localUrl)media.localUrl=localUrl;if(error)media.error=error;
+ saveRecord('talent',record.data,recordId);showRecord(recordId);
+ if(error)alert('Не удалось сохранить медиа: '+error);
+};
+window.CINEM_PORTFOLIO_IMPORT_RESULT=function(requestId,result){
+ if(portfolioImportState.requestId!==requestId)return;
+ portfolioImportState.status=result.ok?'ready':(result.code==='platform_restricted'?'restricted':'error');
+ portfolioImportState.result=result;renderImportResult();
+};
+window.CINEM_IMPORT_SHARED_URL=function(url){
+ openChannel('talent');
+ const input=document.getElementById('portfolioUrl');
+ if(input){input.value=url;importPortfolio();}
+ else window.CINEM_PENDING_SHARED_URL=url;
+};
+
 function filterModule(module,q){const a=scope(module).slice().reverse().filter(r=>JSON.stringify(r.data).toLowerCase().includes(q.toLowerCase()));const target=document.getElementById('moduleResults');if(target)target.innerHTML=a.length?a.map(recordRow).join(''):empty('Ничего не найдено','Измени поисковый запрос.')}
 function renderContent(){
- const views={overview,projects:projectsView,brief:briefView,schedule:scheduleView,tasks:tasksView,crew:crewView,shots:()=>listView('shots'),gear:()=>listView('gear'),locations:()=>listView('locations'),budget:()=>listView('budget'),documents:()=>listView('documents'),talent:()=>listView('talent')};
+ const views={overview,projects:projectsView,brief:briefView,schedule:scheduleView,tasks:tasksView,crew:crewView,shots:()=>listView('shots'),gear:()=>listView('gear'),locations:()=>listView('locations'),budget:()=>listView('budget'),documents:()=>listView('documents'),talent:talentView};
  const title=MODULES[channel]?.title||'Обзор';
  document.getElementById('mainHead').innerHTML='<div class="head-left"><button class="back-channels" onclick="showChannels()">'+icon('arrow')+'</button><span class="channel-hash">'+(channel==='overview'?'⌂':'#')+'</span><div class="main-title"><strong>'+title+'</strong><small>'+esc(activeWorkspaceName())+' · LOCAL WORKSPACE</small></div></div><div class="head-actions"><button class="head-action optional" onclick="globalSearch()" title="Поиск">'+icon('search')+'</button><button class="head-action" onclick="quickCreate()" title="Создать">'+icon('plus')+'</button></div>';
  document.getElementById('content').innerHTML='<div class="content-inner">'+(views[channel]||overview)()+'</div>';
