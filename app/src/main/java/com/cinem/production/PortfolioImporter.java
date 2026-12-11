@@ -171,7 +171,8 @@ public final class PortfolioImporter {
             if (name.isEmpty()) name = valueOf(person.opt("name"));
             if (description.isEmpty()) description = valueOf(person.opt("description"));
         }
-        if (name.isEmpty()) name = tagText(html, "h1");\n        if (name.isEmpty()) name = title;
+        if (name.isEmpty()) name = tagText(html, "h1");
+        if (name.isEmpty()) name = title;
 
         String role = "";
         if (person != null) {
@@ -259,7 +260,7 @@ public final class PortfolioImporter {
 
     private static JSONObject attributes(String tag) {
         JSONObject out = new JSONObject();
-        Matcher matcher = Pattern.compile("([a-zA-Z_:][-a-zA-Z0-9_:.]*)\\s*=\\s*(?:\\"([^\\"]*)\\"|'([^']*)'|([^\\s>]+))").matcher(tag);
+        Matcher matcher = Pattern.compile("([a-zA-Z_:][-a-zA-Z0-9_:.]*)\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)'|([^\\s>]+))").matcher(tag);
         while (matcher.find()) {
             String value = matcher.group(2) != null ? matcher.group(2) :
                 (matcher.group(3) != null ? matcher.group(3) : matcher.group(4));
@@ -379,7 +380,8 @@ public final class PortfolioImporter {
         if (host.equals("upwork.com") || host.endsWith(".upwork.com")) return "upwork";
         if (host.equals("fiverr.com") || host.endsWith(".fiverr.com")) return "fiverr";
         if (host.equals("freelancer.com") || host.endsWith(".freelancer.com")) return "freelancer";
-        if (host.equals("dribbble.com") || host.endsWith(".dribbble.com")) return "dribbble";\n        if (host.equals("linkedin.com") || host.endsWith(".linkedin.com")) return "linkedin";
+        if (host.equals("dribbble.com") || host.endsWith(".dribbble.com")) return "dribbble";
+        if (host.equals("linkedin.com") || host.endsWith(".linkedin.com")) return "linkedin";
         if (host.equals("behance.net") || host.endsWith(".behance.net")) return "behance";
         return "website";
     }
