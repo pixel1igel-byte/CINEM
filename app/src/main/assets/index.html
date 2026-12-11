@@ -210,7 +210,81 @@ a{color:inherit}
  .project-row{grid-template-columns:25px minmax(0,1fr) 62px 12px;gap:7px}
  .project-status{font-size:7px}
 }
-</style>
+
+/* CINEM studio desk redesign */
+body{font-family:Inter,"Helvetica Neue",Arial,sans-serif}
+.topbar{height:64px;padding:0 18px}
+.brand img{width:34px;height:34px;border-radius:4px}
+.brandname{font-size:14px;letter-spacing:.25em}
+.brandname small{font-size:7px;letter-spacing:.16em}
+.main{max-width:1180px;padding:22px 18px 38px}
+.desk-topline{display:flex;justify-content:space-between;gap:12px;padding:4px 0 11px;border-bottom:1px solid var(--line);font-size:8px;letter-spacing:.15em;color:var(--muted);text-transform:uppercase}
+.desk-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 0 17px}
+.desk-heading h1{font-size:27px;font-weight:550;letter-spacing:-.055em;margin:0}
+.desk-heading p{font-size:10px;color:var(--muted);margin:5px 0 0}
+.desk-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:26px}
+.desk-stats>div{padding:12px 9px 12px 0;border-right:1px solid var(--line)}
+.desk-stats>div:not(:first-child){padding-left:10px}
+.desk-stats>div:last-child{border:0}
+.desk-stats small{display:block;color:var(--muted);font-size:7px;letter-spacing:.1em;line-height:1.35;min-height:20px}
+.desk-stats b{display:block;font-size:21px;font-weight:500;letter-spacing:-.04em;margin-top:5px;white-space:nowrap}
+.desk-section{min-width:0;margin:0 0 27px}
+.desk-section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:12px}
+.desk-kicker{display:block;color:var(--gold);font-size:7px;letter-spacing:.18em;margin-bottom:5px}
+.desk-section-head h2{font-size:17px;font-weight:550;letter-spacing:-.035em;margin:0}
+.desk-section-head .text-link{display:inline-flex;align-items:center;gap:5px;font-size:7px;letter-spacing:.12em}
+.desk-table{border-top:1px solid var(--line)}
+.desk-project{width:100%;display:grid;grid-template-columns:27px minmax(0,1fr) auto 15px;align-items:center;gap:9px;padding:13px 0;background:none;border:0;border-bottom:1px solid var(--line);text-align:left}
+.desk-no{font:italic 13px Georgia,serif;color:var(--dim)}
+.desk-project-name{min-width:0}
+.desk-project-name b{display:block;font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.desk-project-name small{display:block;font-size:8px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.desk-state{font-size:7px;letter-spacing:.05em;color:var(--gold);text-align:right}
+.desk-arrow{color:var(--dim)}
+.desk-empty{display:flex;align-items:center;gap:13px;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.desk-empty-mark{font:italic 23px Georgia,serif;color:var(--gold);opacity:.7}
+.desk-empty>div{flex:1;min-width:0}
+.desk-empty b{display:block;font-size:11px;font-weight:550}
+.desk-empty small{display:block;font-size:8px;color:var(--muted);line-height:1.5;margin-top:4px}
+.desk-empty .action{height:34px;padding:0 9px;font-size:8px}
+.desk-empty.compact{gap:10px;justify-content:space-between}
+.desk-empty.compact>div{flex:1}
+.desk-empty.compact .text-link{font-size:8px;white-space:nowrap}
+.desk-columns{display:grid;grid-template-columns:1fr;gap:25px}
+.agenda-list{border-top:1px solid var(--line)}
+.agenda-row{display:grid;grid-template-columns:54px 1px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.agenda-date{font-size:10px;color:var(--ink);font-variant-numeric:tabular-nums}
+.agenda-date small{display:block;font-size:8px;color:var(--muted);margin-top:3px}
+.agenda-rule{background:var(--gold);opacity:.6}
+.agenda-detail b{display:block;font-size:10px;font-weight:550}
+.agenda-detail small{display:block;color:var(--muted);font-size:8px;margin-top:4px}
+.desk-tasks{border-top:1px solid var(--line)}
+.desk-task{display:grid;grid-template-columns:15px minmax(0,1fr) auto;gap:9px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.desk-task>span{min-width:0}
+.desk-task b{display:block;font-size:10px;font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.desk-task small{display:block;color:var(--muted);font-size:8px;margin-top:4px}
+.desk-task em{font-style:normal;font-size:7px;color:var(--muted);white-space:nowrap}
+.desk-task em.urgent{color:var(--red)}
+.desk-foot{display:flex;justify-content:space-between;gap:10px;padding-top:12px;border-top:1px solid var(--line);font-size:7px;letter-spacing:.1em;color:var(--dim)}
+.nav-mobile{padding-left:5px;padding-right:5px}
+.nav-mobile button{font-size:7px;gap:3px}
+.nav-mobile button.add{width:36px;height:36px}
+@media(min-width:700px){
+ .main{padding:30px clamp(28px,4vw,60px) 50px}
+ .desk-heading h1{font-size:34px}
+ .desk-stats>div{padding:14px 15px 14px 0}
+ .desk-stats>div:not(:first-child){padding-left:15px}
+ .desk-stats b{font-size:25px}
+ .desk-columns{grid-template-columns:1fr 1fr;gap:42px}
+ .desk-project{padding:16px 0}
+}
+@media(max-width:390px){
+ .main{padding-left:14px;padding-right:14px}
+ .desk-stats small{font-size:6px;letter-spacing:.06em}
+ .desk-stats b{font-size:18px}
+ .desk-empty{flex-wrap:wrap}
+ .desk-empty .action{margin-left:39px}
+}</style>
 </head>
 <body>
 <div class="app">
@@ -327,14 +401,13 @@ function recordRow(r){
  return '<div class="record"><div class="record-icon">'+icon(meta.icon)+'</div><div class="record-main" onclick="'+(r.module==='projects'?'openProject(\''+r.id+'\')':'showRecord(\''+r.id+'\')')+'"><b>'+escapeHtml(name)+'</b><small>'+escapeHtml(sub)+'</small></div><div class="record-tail">'+(status?'<span class="badge '+statusClass(status)+'">'+escapeHtml(status)+'</span>':'')+'<button class="mini-btn" onclick="editRecord(\''+r.id+'\')" aria-label="Изменить">'+icon('more')+'</button></div></div>';
 }
 function dashboard(){
- const projects=all('projects'),tasks=all('tasks'),crew=all('crew'),events=all('schedule').slice().sort((a,b)=>(a.data.date||'').localeCompare(b.data.date||''));
+ const projects=all('projects').slice().reverse(),tasks=all('tasks'),crew=all('crew'),events=all('schedule').slice().sort((a,b)=>(a.data.date||'').localeCompare(b.data.date||''));
  const openTasks=tasks.filter(x=>!isDone(val(x,'status'))),today=new Date().toISOString().slice(0,10),upcoming=events.filter(x=>(x.data.date||'')>=today).slice(0,4);
- const spend=all('budget').reduce((s,x)=>s+(Number(val(x,'amount'))||0),0),active=projects.find(x=>!/заверш/i.test(val(x,'status'))) || projects[0];
- let featured=active?'<section class="feature"><div class="feature-inner"><div class="feature-kicker">CURRENT PRODUCTION · '+escapeHtml(val(active,'status')||'IN DEVELOPMENT')+'</div><h2>'+escapeHtml(val(active,'name'))+'</h2><p>'+escapeHtml(val(active,'description')||'Производственный проект. Открой карточку, чтобы управлять командой, съёмочными днями, кадрами и расходами.')+'</p><button class="action primary" onclick="openProject(\''+active.id+'\')">Открыть производство '+icon('arrow-up-right',13)+'</button><div class="feature-meta"><span>ФОРМАТ<b>'+escapeHtml(val(active,'category')||'—')+'</b></span><span>ДЕДЛАЙН<b>'+escapeHtml(formatDate(val(active,'due'))||'Не задан')+'</b></span><span>ГОТОВО<b>'+projectProgress(active)+'%</b></span></div></div></section>': '<section class="feature"><div class="feature-inner"><div class="feature-kicker">YOUR PRODUCTION SPACE</div><h2>Каждый кадр начинается с плана.</h2><p>Создай первый проект. Собери команду, распиши съёмки, веди shot list и бюджет — всё останется на этом устройстве.</p><button class="action primary" onclick="openForm(\'projects\')">Создать первый проект '+icon('arrow-up-right',13)+'</button></div></section>';
- const metrics='<div class="metrics"><div class="metric"><label>Производства</label><strong>'+projects.length.toString().padStart(2,'0')+'</strong><small>в рабочем архиве</small></div><div class="metric"><label>Открытые задачи</label><strong>'+openTasks.length.toString().padStart(2,'0')+'</strong><small>ожидают выполнения</small></div><div class="metric"><label>Команда</label><strong>'+crew.length.toString().padStart(2,'0')+'</strong><small>участников</small></div><div class="metric"><label>Учтённые расходы</label><strong style="font-size:21px">'+formatMoney(spend)+'</strong><small>по всем проектам</small></div></div>';
- const timeline=upcoming.length?'<div class="timeline">'+upcoming.map(e=>'<div class="timeline-row"><div class="timeline-time">'+escapeHtml(formatDate(val(e,'date')))+'<br>'+escapeHtml(val(e,'time'))+'</div><div class="timeline-mark"></div><div class="timeline-copy"><b>'+escapeHtml(val(e,'title'))+'</b><small>'+escapeHtml([val(e,'type'),val(e,'location'),val(e,'project')].filter(Boolean).join(' · '))+'</small></div></div>').join('')+'</div>':emptyState('Съёмочный график пуст','Добавь съёмочный день, встречу или дедлайн.', '<button class="action" onclick="openForm(\'schedule\')">Добавить событие '+icon('plus',12)+'</button>');
- const todo=openTasks.slice(0,5).map(t=>'<div class="task-row"><button class="task-check '+(isDone(val(t,'status'))?'done':'')+'" onclick="toggleTask(\''+t.id+'\')">'+(isDone(val(t,'status'))?icon('check',10):'')+'</button><div class="task-copy"><b>'+escapeHtml(val(t,'title'))+'</b><small>'+escapeHtml([val(t,'project'),val(t,'assignee'),val(t,'due')?formatDate(val(t,'due')):''].filter(Boolean).join(' · '))+'</small></div><span class="priority '+(/срочно/i.test(val(t,'priority'))?'urgent':/высок/i.test(val(t,'priority'))?'high':'')+'">'+escapeHtml(val(t,'priority')||'ОБЫЧНО')+'</span></div>').join('');
- return '<div class="eyebrow">'+new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})+' · PRODUCTION CONTROL</div><div style="font:400 31px/1.08 var(--serif);margin:8px 0 20px">Добро пожаловать в <span class="gold">CINEM.</span></div>'+featured+metrics+'<div class="quickbar"><button onclick="openForm(\'projects\')">'+icon('plus')+'Новый проект</button><button onclick="openForm(\'schedule\')">'+icon('calendar')+'Съёмочный день</button><button onclick="openForm(\'tasks\')">'+icon('check-square')+'Новая задача</button><button onclick="openForm(\'shots\')">'+icon('aperture')+'Новый кадр</button></div><div class="dashboard-grid"><section class="section"><div class="section-head"><h2>Ближайшие события</h2><button class="text-link" onclick="navigate(\'schedule\')">ВЕСЬ КАЛЕНДАРЬ</button></div>'+timeline+'</section><section class="section"><div class="section-head"><h2>В фокусе</h2><button class="text-link" onclick="navigate(\'tasks\')">ВСЕ ЗАДАЧИ</button></div>'+(todo||emptyState('Нет открытых задач','Можно выдохнуть. Или запланировать следующий шаг.'))+'</section></div><section class="section"><div class="section-head"><h2>Последние производства</h2><button class="text-link" onclick="navigate(\'projects\')">ВСЕ ПРОЕКТЫ</button></div><div class="project-list">'+(projects.length?projects.slice().reverse().slice(0,5).map(projectRow).join(''): '<div class="empty-inline">Проектов пока нет. Создай первый production workspace.</div>')+'</div></section><div class="footer-note">CINEM · LOCAL PRODUCTION WORKSPACE · '+(native?'SQLITE ON DEVICE':'BROWSER LOCAL STORAGE')+'<br>Рабочие данные остаются на устройстве. Подключение к облаку не требуется.</div>';
+ const expense=all('budget').reduce((s,x)=>s+(Number(val(x,'amount'))||0),0);
+ const projectTable=projects.length?'<div class="desk-table">'+projects.slice(0,5).map((p,i)=>'<button class="desk-project" onclick="openProject(\''+p.id+'\')"><span class="desk-no">'+String(i+1).padStart(2,'0')+'</span><span class="desk-project-name"><b>'+escapeHtml(val(p,'name'))+'</b><small>'+escapeHtml([val(p,'category'),val(p,'client')].filter(Boolean).join(' / ')||'Без описания')+'</small></span><span class="desk-state">'+escapeHtml(val(p,'status')||'Разработка')+'</span><span class="desk-arrow">'+icon('arrow-up-right',14)+'</span></button>').join('')+'</div>':'<div class="desk-empty"><span class="desk-empty-mark">01</span><div><b>Рабочее пространство пусто</b><small>Создай проект — он станет центром съёмок, команды, задач и материалов.</small></div><button class="action primary" onclick="openForm(\'projects\')">Создать проект '+icon('plus',12)+'</button></div>';
+ const agenda=upcoming.length?'<div class="agenda-list">'+upcoming.map(e=>'<div class="agenda-row"><span class="agenda-date">'+escapeHtml(formatDate(val(e,'date')))+'<small>'+escapeHtml(val(e,'time')||'—')+'</small></span><span class="agenda-rule"></span><span class="agenda-detail"><b>'+escapeHtml(val(e,'title'))+'</b><small>'+escapeHtml([val(e,'type'),val(e,'location'),val(e,'project')].filter(Boolean).join(' · '))+'</small></span></div>').join('')+'</div>':'<div class="desk-empty compact"><div><b>Нет запланированных съёмок</b><small>Добавь съёмочный день, встречу или дедлайн.</small></div><button class="text-link" onclick="openForm(\'schedule\')">+ Добавить событие</button></div>';
+ const todo=openTasks.slice(0,4).map(t=>'<div class="desk-task"><button class="task-check" onclick="toggleTask(\''+t.id+'\')"></button><span><b>'+escapeHtml(val(t,'title'))+'</b><small>'+escapeHtml([val(t,'project'),val(t,'due')?formatDate(val(t,'due')):''].filter(Boolean).join(' · ')||'Без проекта')+'</small></span><em class="'+(/срочно/i.test(val(t,'priority'))?'urgent':'')+'">'+escapeHtml(val(t,'priority')||'ОБЫЧНО')+'</em></div>').join('');
+ return '<div class="desk-topline"><span>STUDIO / CONTROL ROOM</span><span>'+new Date().toLocaleDateString('ru-RU',{weekday:'short',day:'2-digit',month:'short',year:'numeric'})+'</span></div><div class="desk-heading"><div><h1>Рабочий стол</h1><p>Производство под контролем. Без лишнего.</p></div><button class="action primary" onclick="quickCreate()">'+icon('plus',13)+'Создать</button></div><div class="desk-stats"><div><small>АКТИВНЫЕ ПРОЕКТЫ</small><b>'+projects.filter(p=>!/заверш/i.test(val(p,'status'))).length.toString().padStart(2,'0')+'</b></div><div><small>ОТКРЫТЫЕ ЗАДАЧИ</small><b>'+openTasks.length.toString().padStart(2,'0')+'</b></div><div><small>КОМАНДА</small><b>'+crew.length.toString().padStart(2,'0')+'</b></div><div><small>РАСХОДЫ</small><b>'+formatMoney(expense)+'</b></div></div><section class="desk-section"><div class="desk-section-head"><div><span class="desk-kicker">01 / PRODUCTIONS</span><h2>Проекты</h2></div><button class="text-link" onclick="navigate(\'projects\')">ВСЕ ПРОЕКТЫ '+icon('arrow-up-right',12)+'</button></div>'+projectTable+'</section><div class="desk-columns"><section class="desk-section"><div class="desk-section-head"><div><span class="desk-kicker">02 / CALL SHEET</span><h2>Ближайшее расписание</h2></div><button class="text-link" onclick="navigate(\'schedule\')">КАЛЕНДАРЬ</button></div>'+agenda+'</section><section class="desk-section"><div class="desk-section-head"><div><span class="desk-kicker">03 / TO DO</span><h2>Задачи</h2></div><button class="text-link" onclick="navigate(\'tasks\')">ВСЕ ЗАДАЧИ</button></div>'+(todo?'<div class="desk-tasks">'+todo+'</div>':'<div class="desk-empty compact"><div><b>Нет открытых задач</b><small>Добавь следующий шаг производства.</small></div><button class="text-link" onclick="openForm(\'tasks\')">+ Создать задачу</button></div>')+'</section></div><div class="desk-foot"><span>CINEM / LOCAL PRODUCTION DATABASE</span><span>'+records.length+' RECORDS · '+(native?'SQLITE':'LOCAL')+'</span></div>';
 }
 function renderProjects(){
  let arr=all('projects').slice().reverse();
