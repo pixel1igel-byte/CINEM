@@ -43,7 +43,10 @@ public class MainActivity extends Activity {
         setContentView(webView); webView.loadUrl("file:///android_asset/index.html");
     }
     @Override public void onBackPressed() {
-        if(webView!=null&&webView.canGoBack())webView.goBack();else super.onBackPressed();
+        if (webView == null) { super.onBackPressed(); return; }
+        webView.evaluateJavascript("(function(){return !!(window.CINEM_HANDLE_BACK && window.CINEM_HANDLE_BACK());})()", value -> {
+            if (!"true".equals(value)) super.onBackPressed();
+        });
     }
     @Override protected void onDestroy() {
         if(webView!=null)webView.destroy(); if(database!=null)database.close(); super.onDestroy();
