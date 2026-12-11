@@ -1,22 +1,453 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#0a0a0b"><title>CINEM</title><style>
-:root{--bg:#0a0a0b;--p:#151517;--p2:#1d1c1b;--line:#34312d;--gold:#d8bd8a;--cream:#f1e9dc;--muted:#999187;--green:#a6bd98;--red:#d78c83}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -10%,#30271a,transparent 38%),var(--bg);color:var(--cream);font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer;color:inherit}.app{min-height:100vh;padding-bottom:88px}.top{height:65px;position:sticky;top:0;z-index:10;background:#0a0a0bf2;backdrop-filter:blur(16px);border-bottom:1px solid #ffffff16;display:flex;align-items:center;justify-content:space-between;padding:0 18px}.brand{display:flex;align-items:center;font-size:16px;letter-spacing:.28em;font-weight:650}.brand img{width:37px;height:37px;object-fit:cover;border-radius:9px;margin-right:10px}.brand small{display:block;font-size:8px;color:var(--muted);letter-spacing:.2em;margin-top:3px}.actions{display:flex;gap:8px}.circle{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--p);color:var(--gold);font-size:16px}.main{max-width:950px;margin:auto;padding:23px 16px}.eyebrow{font-size:9px;letter-spacing:.22em;color:var(--gold);text-transform:uppercase}.hero{padding:8px 0 18px}.hero h1{font-size:30px;line-height:1.07;letter-spacing:-.05em;font-weight:550;margin:10px 0}.hero p,.desc{font-size:11px;line-height:1.6;color:var(--muted);margin:0}.rule{height:1px;background:linear-gradient(90deg,var(--gold),transparent);opacity:.5;margin-top:18px}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.stat,.panel{background:linear-gradient(145deg,#1c1a17,#121214);border:1px solid #ffffff14;border-radius:15px;padding:14px}.stat{min-height:100px}.stat label{font-size:9px;color:var(--muted);letter-spacing:.14em}.stat b{display:block;font-size:29px;font-weight:500;margin:8px 0 1px}.gold{color:var(--gold)}.stat small{font-size:9px;color:var(--muted)}.sect{display:flex;justify-content:space-between;align-items:center;margin:23px 0 10px}.sect b{font-size:12px;font-weight:600}.sect span{font-size:10px;color:var(--muted)}.quick{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.quick button{background:#151517;border:1px solid #ffffff18;border-radius:13px;text-align:left;padding:13px;min-height:75px}.quick i{display:block;font-style:normal;color:var(--gold);font-size:19px;margin-bottom:8px}.quick b{font-size:11px}.quick small{display:block;color:var(--muted);font-size:9px;margin-top:4px}.btn{border:1px solid #ffffff22;background:#202023;padding:9px 12px;border-radius:10px;font-size:10px}.primary{background:linear-gradient(135deg,#e7d0a6,#b99a69);color:#17130d;border-color:#e7d0a6;font-weight:700}.danger{color:var(--red)}.pagehead{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}.pagehead h1{font-size:27px;font-weight:550;letter-spacing:-.05em;margin:7px 0 3px}.pagehead p{font-size:10px;color:var(--muted);margin:0}.toolbar{display:flex;gap:7px;margin:15px 0 12px}.search,.filter,.field input,.field select,.field textarea{background:#101012;border:1px solid #ffffff20;color:var(--cream);border-radius:10px;padding:11px;font-size:11px;outline:none}.search{flex:1;min-width:0}.filter{max-width:120px}.list{display:grid;gap:8px}.item{display:flex;align-items:center;gap:10px;padding:11px;border:1px solid #ffffff14;background:#151517;border-radius:13px}.ico{width:38px;height:38px;border-radius:11px;background:#2b251c;color:var(--gold);display:grid;place-items:center;font-size:17px;flex-shrink:0}.itemmain{flex:1;min-width:0}.itemmain b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.itemmain small{display:block;color:var(--muted);font-size:9px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.status{font-size:9px;border:1px solid #a6bd9850;color:var(--green);padding:4px 7px;border-radius:20px;white-space:nowrap}.empty{padding:23px 14px;text-align:center;border:1px dashed #ffffff25;border-radius:13px;color:var(--muted);font-size:10px;line-height:1.6}.empty b{display:block;color:var(--cream);font-size:12px;margin-bottom:4px}.nav{position:fixed;bottom:0;left:0;right:0;z-index:15;display:flex;justify-content:space-around;background:#101012f5;border-top:1px solid #ffffff18;padding:8px 2px max(8px,env(safe-area-inset-bottom));backdrop-filter:blur(16px)}.nav button{background:none;border:0;color:#817c73;display:grid;justify-items:center;gap:4px;min-width:45px;font-size:8px}.nav strong{font-size:18px;font-weight:400}.nav .active{color:var(--gold)}.fab{position:fixed;right:18px;bottom:92px;width:50px;height:50px;border:0;border-radius:50%;background:linear-gradient(135deg,#e7d0a6,#b99a69);color:#17130d;font-size:25px;z-index:12;box-shadow:0 8px 25px #0009}.modalbg{position:fixed;inset:0;background:#000b;z-index:30;display:flex;align-items:flex-end;justify-content:center}.modal{width:100%;max-width:620px;max-height:90vh;overflow:auto;background:#171719;border:1px solid #ffffff20;border-radius:20px 20px 0 0;padding:18px 16px max(20px,env(safe-area-inset-bottom))}.mhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.mhead b{font-size:15px}.close{border:1px solid var(--line);background:#242426;border-radius:50%;width:30px;height:30px}.formgrid{display:grid;grid-template-columns:1fr;gap:10px}.field label{display:block;font-size:10px;color:var(--muted);margin-bottom:5px}.field input,.field select,.field textarea{width:100%}.field textarea{min-height:75px}.formactions{display:flex;gap:8px;margin-top:15px}.formactions button{flex:1}.notice{font-size:10px;color:var(--muted);line-height:1.6;border:1px solid #ffffff18;border-radius:11px;padding:11px;background:#121214}.hidden{display:none!important}@media(min-width:680px){.main{padding:32px 26px}.stats{grid-template-columns:repeat(4,1fr)}.quick{grid-template-columns:repeat(4,1fr)}.modalbg{align-items:center;padding:20px}.modal{border-radius:18px}.formgrid{grid-template-columns:1fr 1fr}.nav{width:min(720px,94%);left:50%;transform:translateX(-50%);bottom:10px;border:1px solid #ffffff22;border-radius:18px}.app{padding-bottom:100px}}
-</style></head><body><div class="app"><header class="top"><div class="brand"><img src="cinem-logo.jpg" alt="CINEM"><span>CINEM<small>PRODUCTION OPERATING SYSTEM</small></span></div><div class="actions"><button class="circle" onclick="globalSearch()">⌕</button><button class="circle" onclick="settings()">⚙</button></div></header><main class="main" id="view"></main><nav class="nav" id="nav"></nav><button class="fab" id="fab" onclick="quickAdd()">＋</button><div id="modal"></div></div><script>
-const M={projects:['Проекты','▣','проект'],schedule:['Расписание','◷','событие'],tasks:['Задачи','☷','задачу'],crew:['Команда','♧','участника'],talent:['База талантов','✧','специалиста'],gear:['Оборудование','◈','единицу техники'],locations:['Локации','⌖','локацию'],budget:['Бюджет','◇','расход'],documents:['Документы','▤','документ']};let rows=[],page='home',q='',flt='all';const native=!!(window.CinemNative&&CinemNative.platform()==='android-sqlite');
-const schemas={projects:[['name','Название','text',1],['client','Клиент','text'],['category','Тип','select',['Реклама','Кино','Клип','Документальный','Событие','Другое']],['status','Статус','select',['Идея','Подготовка','В производстве','Постпродакшн','Завершён']],['date','Начало','date'],['due','Дедлайн','date'],['budget','Бюджет (€)','number'],['description','Бриф','textarea']],schedule:[['title','Событие','text',1],['project','Проект','project'],['date','Дата','date',1],['time','Время','time'],['location','Локация','text'],['type','Тип','select',['Съёмка','Встреча','Подготовка','Дедлайн','Другое']],['notes','Заметки','textarea']],tasks:[['title','Задача','text',1],['project','Проект','project'],['assignee','Ответственный','text'],['due','Срок','date'],['priority','Приоритет','select',['Низкий','Обычный','Высокий','Срочно']],['status','Статус','select',['План','В работе','Готово']],['description','Описание','textarea']],crew:[['name','Имя','text',1],['role','Роль','text',1],['department','Департамент','select',['Режиссура','Продюсирование','Камера','Свет','Звук','Арт','Постпродакшн','Другое']],['project','Проект','project'],['phone','Телефон','tel'],['email','Email','email'],['rate','Ставка (€)','number'],['notes','Заметки','textarea']],talent:[['name','Имя','text',1],['role','Специализация','text',1],['phone','Телефон','tel'],['email','Email','email'],['rate','Ставка (€)','number'],['url','Портфолио','url'],['notes','Заметки','textarea']],gear:[['name','Модель','text',1],['category','Категория','select',['Камера','Объектив','Свет','Звук','Грип','Компьютер','Другое']],['serial','Серийный номер','text'],['condition','Состояние','select',['Отличное','Хорошее','Требует ремонта','Неисправно']],['status','Доступность','select',['Доступно','В аренде','Зарезервировано','Ремонт']],['vendor','Владелец','text'],['rate','Аренда €/день','number'],['notes','Комплектация','textarea']],locations:[['name','Название','text',1],['address','Адрес','text'],['contact','Контакт','text'],['phone','Телефон','tel'],['type','Тип','select',['Интерьер','Экстерьер','Студия','Павильон','Другое']],['notes','Разрешения и заметки','textarea']],budget:[['title','Статья расхода','text',1],['project','Проект','project'],['category','Категория','select',['Техника','Локация','Транспорт','Питание','Команда','Постпродакшн','Реквизит','Прочее']],['amount','Сумма (€)','number',1],['date','Дата','date'],['vendor','Поставщик','text'],['paid','Оплата','select',['Не оплачено','Оплачено']],['notes','Комментарий','textarea']],documents:[['title','Название','text',1],['project','Проект','project'],['type','Тип','select',['Бриф','Договор','Call Sheet','Смета','Релиз','Отчёт','Другое']],['date','Дата','date'],['url','Ссылка / файл','text'],['notes','Описание','textarea']]};
-function id(){return 'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}function esc(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function load(){try{rows=native?JSON.parse(CinemNative.getAll()):JSON.parse(localStorage.getItem('cinem_records')||'[]');if(native&&!rows.length){let legacy=[['projects','cinem_projects'],['talent','cinem_talent'],['gear','cinem_gear'],['documents','cinem_reports'],['crew','cinem_crew_assignments']];for(let [module,key] of legacy){let a=JSON.parse(localStorage.getItem(key)||'[]');for(let d of a){if(module==='documents'&&!d.title)d.title=d.name||'Старый отчёт';if(module==='crew'&&!d.role)d.role='Участник';let row={id:id(),module,data:d,updatedAt:Date.now()};if(CinemNative.put(JSON.stringify(row)))rows.push(row)}}}}catch(e){rows=[]}}function save(m,d,key){let r={id:key||id(),module:m,data:d,updatedAt:Date.now()},i=rows.findIndex(x=>x.id===r.id);if(i<0)rows.unshift(r);else rows[i]=r;if(native)CinemNative.put(JSON.stringify(r));else localStorage.setItem('cinem_records',JSON.stringify(rows));return r}function list(m){return rows.filter(r=>!m||r.module===m)}function get(key){return rows.find(r=>r.id===key)}function del(key){rows=rows.filter(r=>r.id!==key);if(native)CinemNative.remove(key);else localStorage.setItem('cinem_records',JSON.stringify(rows));render()}function fmt(d){return d?new Date(d+'T00:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'short'}):''}function money(v){return new Intl.NumberFormat('ru-RU',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(+v||0)}function done(s){return /готов|заверш|done/i.test(s||'')}function item(r){let d=r.data;return '<div class="item"><div class="ico">'+(M[r.module]?.[1]||'◦')+'</div><div class="itemmain" onclick="detail(\''+r.id+'\')"><b>'+esc(d.name||d.title||'Без названия')+'</b><small>'+esc([d.role,d.category,d.date?fmt(d.date):'',d.status].filter(Boolean).join(' · ')||M[r.module]?.[0])+'</small></div>'+(d.status?'<span class="status">'+esc(d.status)+'</span>':'')+'<button class="btn" onclick="edit(\''+r.id+'\')">Изм.</button></div>'}function section(t,n,to){return '<div class="sect"><b>'+t+'</b><span>'+n+(to?' · <a style="color:var(--gold)" onclick="go(\''+to+'\')">Все</a>':'')+'</span></div>'}function empty(t,s){return '<div class="empty"><b>'+t+'</b>'+s+'</div>'}
-function nav(){let a={home:['⌂','Обзор'],projects:['▣','Проекты'],schedule:['◷','План'],tasks:['☷','Задачи'],crew:['♧','Команда'],more:['•••','Ещё']};document.getElementById('nav').innerHTML=Object.entries(a).map(([k,v])=>'<button class="'+(page===k?'active':'')+'" onclick="go(\''+k+'\')"><strong>'+v[0]+'</strong>'+v[1]+'</button>').join('')}function go(p){page=p;q='';render()}
-function home(){let p=list('projects'),t=list('tasks').filter(x=>!done(x.data.status)),c=list('crew'),b=list('budget').reduce((s,x)=>s+(+x.data.amount||0),0),today=new Date().toISOString().slice(0,10),ev=list('schedule').filter(x=>x.data.date===today);return '<div class="hero"><div class="eyebrow">'+new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})+' · PRODUCTION CONTROL</div><h1>Твоя площадка.<br><span class="gold">Под твоим контролем.</span></h1><p>От первого брифа до финального отчёта. Все процессы производства — в одном пространстве. Локально. Без облака.</p><div class="rule"></div></div><div class="stats"><div class="stat"><label>ПРОЕКТЫ</label><b class="gold">'+p.length+'</b><small>в рабочем пространстве</small></div><div class="stat"><label>ОТКРЫТЫЕ ЗАДАЧИ</label><b>'+t.length+'</b><small>требуют внимания</small></div><div class="stat"><label>КОМАНДА</label><b>'+c.length+'</b><small>участников</small></div><div class="stat"><label>РАСХОДЫ</label><b style="font-size:23px">'+money(b)+'</b><small>учтено в системе</small></div></div>'+section('Быстрые действия','')+'<div class="quick"><button onclick="form(\'projects\')"><i>▣</i><b>Новый проект</b><small>Создать производство</small></button><button onclick="form(\'tasks\')"><i>☷</i><b>Добавить задачу</b><small>Назначить работу</small></button><button onclick="form(\'schedule\')"><i>◷</i><b>Запланировать</b><small>Съёмка или встреча</small></button><button onclick="form(\'crew\')"><i>♧</i><b>Добавить человека</b><small>Роль и контакты</small></button></div>'+section('Сегодня',ev.length,'schedule')+'<div class="list">'+(ev.length?ev.map(item).join(''):empty('На сегодня пока тихо','Добавь съёмку, встречу или дедлайн.'))+'</div>'+section('Текущие проекты',p.length,'projects')+'<div class="list">'+(p.length?p.slice(0,4).map(item).join(''):empty('Создай первый проект','Затем добавь команду, расписание, задачи и бюджет.'))+'</div><div class="sect"><b>Хранилище</b><span class="status">'+(native?'ON-DEVICE SQLITE':'LOCAL MODE')+'</span></div><div class="notice">'+(native?'Данные записываются в SQLite на этом телефоне. Интернет и внешний сервер не требуются.':'Локальный режим браузера.')+' Сделай резервную копию в настройках. Удаление приложения может удалить базу.</div>'}
-function head(k,t,desc,btn){return '<div class="pagehead"><div><div class="eyebrow">'+k+'</div><h1>'+t+'</h1><p>'+desc+'</p></div>'+(btn||'')+'</div>'}function listPage(m){let a=list(m).filter(r=>JSON.stringify(r.data).toLowerCase().includes(q.toLowerCase()));return head('CINEM / WORKSPACE',M[m][0],a.length+' записей','<button class="btn primary" onclick="form(\''+m+'\')">＋ Добавить</button>')+'<div class="toolbar"><input class="search" placeholder="Поиск..." value="'+esc(q)+'" oninput="q=this.value;listOnly(\''+m+'\')"><select class="filter" onchange="flt=this.value;listOnly(\''+m+'\')"><option value="all">Все</option><option value="done">Завершено</option><option value="open">Активные</option></select></div><div class="list" id="results">'+(a.length?a.map(item).join(''):empty('Пока пусто','Добавь первую запись в этот раздел.'))+'</div>'}function listOnly(m){let a=list(m).filter(r=>JSON.stringify(r.data).toLowerCase().includes(q.toLowerCase()));if(flt==='done')a=a.filter(r=>done(r.data.status));if(flt==='open')a=a.filter(r=>!done(r.data.status));document.getElementById('results').innerHTML=a.length?a.map(item).join(''):empty('Ничего не найдено','Измени поиск или фильтр.')}
-function tasks(){let a=list('tasks'),n=a.filter(r=>done(r.data.status)).length;return head('DAILY OPERATIONS','Задачи',n+' из '+a.length+' выполнено','<button class="btn primary" onclick="form(\'tasks\')">＋ Задача</button>')+'<div class="panel" style="margin:16px 0"><div class="eyebrow">ПРОГРЕСС</div><div style="height:6px;background:#34312d;border-radius:8px;margin:12px 0"><i style="display:block;width:'+(a.length?n/a.length*100:0)+'%;height:100%;background:var(--gold);border-radius:8px"></i></div><small style="color:var(--muted)">'+(a.length?Math.round(n/a.length*100):0)+'% завершено</small></div><div class="list">'+(a.length?a.map(r=>'<div class="item"><div class="ico">'+(done(r.data.status)?'✓':'☷')+'</div><div class="itemmain"><b>'+esc(r.data.title)+'</b><small>'+esc([r.data.project,r.data.assignee,r.data.due?fmt(r.data.due):''].filter(Boolean).join(' · '))+'</small></div><select class="filter" onchange="changeStatus(\''+r.id+'\',this.value)"><option '+(r.data.status==='План'?'selected':'')+'>План</option><option '+(r.data.status==='В работе'?'selected':'')+'>В работе</option><option '+(r.data.status==='Готово'?'selected':'')+'>Готово</option></select><button class="btn" onclick="edit(\''+r.id+'\')">···</button></div>').join(''):empty('Задач ещё нет','Добавляй поручения, назначай ответственных и сроки.'))+'</div>'}function changeStatus(k,s){let r=get(k);if(r)save(r.module,{...r.data,status:s},k);render()}
-function schedule(){let a=list('schedule').sort((x,y)=>(x.data.date||'').localeCompare(y.data.date||''));return head('PRODUCTION CALENDAR','Расписание','Съёмки, встречи, дедлайны','<button class="btn primary" onclick="form(\'schedule\')">＋ Событие</button>')+'<div class="panel" style="margin-top:16px"><div class="eyebrow">БЛИЖАЙШИЕ СОБЫТИЯ</div><div style="margin-top:14px">'+(a.length?a.map(r=>'<p><b>'+esc(r.data.title)+'</b><br><small style="color:var(--muted)">'+fmt(r.data.date)+' '+esc(r.data.time||'')+' · '+esc(r.data.location||'')+'</small></p>').join(''):empty('Календарь свободен','Добавь съёмочный день, рекогносцировку или встречу.'))+'</div></div>'+section('Все события',a.length)+'<div class="list">'+a.map(item).join('')+'</div>'}
-function crew(){let a=list('crew');return head('PEOPLE & ROLES','Команда',a.length+' участников производства','<button class="btn primary" onclick="form(\'crew\')">＋ Участник</button>')+'<div class="list" style="margin-top:16px">'+(a.length?a.map(item).join(''):empty('Собери свою команду','Добавляй режиссёров, операторов, продюсеров, звук, свет и остальных.'))+'</div>'}
-function more(){let a=['talent','gear','locations','budget','documents'];return head('PRODUCTION TOOLKIT','Инструменты','Базы, ресурсы и документы')+'<div class="list" style="margin-top:16px">'+a.map(m=>'<button class="item" style="text-align:left" onclick="go(\''+m+'\')"><div class="ico">'+M[m][1]+'</div><div class="itemmain"><b>'+M[m][0]+'</b><small>'+list(m).length+' записей</small></div>→</button>').join('')+'<button class="item" onclick="settings()"><div class="ico">⚙</div><div class="itemmain"><b>Настройки и резервные копии</b><small>Экспорт и импорт данных</small></div>→</button></div>'}
-function budget(){let a=list('budget'),sum=a.reduce((s,r)=>s+(+r.data.amount||0),0);return head('FINANCE CONTROL','Бюджет','Учёт расходов по производству','<button class="btn primary" onclick="form(\'budget\')">＋ Расход</button>')+'<div class="panel" style="margin:16px 0"><div class="eyebrow">ВСЕГО УЧТЕНО</div><div style="font-size:29px;color:var(--gold);margin-top:8px">'+money(sum)+'</div><small style="color:var(--muted)">'+a.length+' операций</small></div><div class="list">'+(a.length?a.map(item).join(''):empty('Расходов пока нет','Добавляй аренду, транспорт, питание и другие затраты.'))+'</div>'}
-function form(m,key){let r=key?get(key):null,d=r?r.data:{},f=schemas[m],fields=f.map(x=>{let [k,l,t,reqRaw,optsRaw]=x,req=reqRaw===1||reqRaw===true,opts=Array.isArray(reqRaw)?reqRaw:optsRaw,v=esc(d[k]||''),el=t==='textarea'?'<textarea name="'+k+'">'+v+'</textarea>':t==='select'?'<select name="'+k+'"><option value="">—</option>'+opts.map(o=>'<option '+(d[k]===o?'selected':'')+'>'+o+'</option>').join('')+'</select>':t==='project'?'<select name="'+k+'"><option value="">— Без проекта —</option>'+list('projects').map(p=>'<option '+(d[k]===p.data.name?'selected':'')+'>'+esc(p.data.name)+'</option>').join('')+'</select>':'<input name="'+k+'" type="'+t+'" value="'+v+'" '+(req?'required':'')+'>';return '<div class="field"><label>'+l+(req?' *':'')+'</label>'+el+'</div>'}).join('');show('<div class="mhead"><div><div class="eyebrow">'+M[m][0].toUpperCase()+'</div><b>'+(key?'Редактировать':'Новая запись')+'</b></div><button class="close" onclick="closeModal()">×</button></div><form id="f"><div class="formgrid">'+fields+'</div><div class="formactions"><button type="button" class="btn" onclick="closeModal()">Отмена</button><button class="btn primary">Сохранить</button></div></form>');document.getElementById('f').onsubmit=e=>{e.preventDefault();save(m,Object.fromEntries(new FormData(e.target)),key);closeModal();render()}}
-function edit(k){let r=get(k);if(r)form(r.module,k)}function detail(k){let r=get(k);if(!r)return;let d=r.data;show('<div class="mhead"><b>'+esc(d.name||d.title)+'</b><button class="close" onclick="closeModal()">×</button></div><div class="list">'+Object.entries(d).filter(x=>x[1]).map(([k,v])=>'<div class="item"><div class="itemmain"><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div></div>').join('')+'</div><div class="formactions"><button class="btn" onclick="closeModal();edit(\''+k+'\')">Изменить</button><button class="btn danger" onclick="if(confirm(\'Удалить запись?\')){del(\''+k+'\');closeModal()}">Удалить</button></div>')}
-function show(s){document.getElementById('modal').innerHTML='<div class="modalbg" onclick="if(event.target===this)closeModal()"><div class="modal">'+s+'</div></div>'}function closeModal(){document.getElementById('modal').innerHTML=''}function quickAdd(){show('<div class="mhead"><b>Быстрое создание</b><button class="close" onclick="closeModal()">×</button></div><div class="list">'+Object.keys(M).map(m=>'<button class="item" onclick="closeModal();form(\''+m+'\')"><div class="ico">'+M[m][1]+'</div><div class="itemmain"><b>'+M[m][2][0].toUpperCase()+M[m][2].slice(1)+'</b><small>'+M[m][0]+'</small></div>→</button>').join('')+'</div>')}
-function settings(){show('<div class="mhead"><b>Настройки CINEM</b><button class="close" onclick="closeModal()">×</button></div><div class="panel"><div class="eyebrow">ХРАНЕНИЕ ДАННЫХ</div><h3 style="color:var(--gold)">'+(native?'Локальная SQLite':'Local storage')+'</h3><small style="color:var(--muted)">'+rows.length+' записей · '+(native?'Внутри телефона, без сервера':'Локальное хранилище браузера')+'</small><p class="desc">Данные не отправляются в облако. Удаление приложения может удалить базу — регулярно делай резервную копию.</p></div><div class="sect"><b>Резервная копия</b></div><div class="formactions"><button class="btn primary" onclick="backup()">Экспорт</button><button class="btn" onclick="importBox()">Импорт</button></div><div class="notice" style="margin-top:15px">CINEM · 0.2.0 · Offline-first<br>SQLite on-device · Без аккаунта и облака</div>')}
-function backup(){let s=JSON.stringify({app:'CINEM',version:1,records:rows},null,2);if(native)CinemNative.copy(s);else{let a=document.createElement('a'),u=URL.createObjectURL(new Blob([s],{type:'application/json'}));a.href=u;a.download='cinem-backup.json';a.click();URL.revokeObjectURL(u)}}function importBox(){show('<div class="mhead"><b>Импорт резервной копии</b><button class="close" onclick="closeModal()">×</button></div><div class="field"><label>Вставь JSON</label><textarea id="imp" style="min-height:170px"></textarea></div><div class="formactions"><button class="btn" onclick="closeModal()">Отмена</button><button class="btn primary" onclick="doImport()">Импортировать</button></div><p class="desc">Импорт заменит текущие данные. Сначала экспортируй резервную копию.</p>')}function doImport(){try{let x=JSON.parse(document.getElementById('imp').value),a=Array.isArray(x)?x:x.records;if(!Array.isArray(a))throw 0;if(native){if(!CinemNative.importBackup(JSON.stringify(a)))throw 0}else{rows=a;localStorage.setItem('cinem_records',JSON.stringify(rows))}load();closeModal();render();alert('Данные импортированы')}catch(e){alert('Неверный JSON или формат копии')}}
-function globalSearch(){show('<div class="mhead"><b>Поиск по CINEM</b><button class="close" onclick="closeModal()">×</button></div><input id="gq" class="search" style="width:100%" placeholder="Проект, человек, задача..." oninput="searchAll(this.value)"><div id="gresults" class="list" style="margin-top:12px"></div>')}function searchAll(q){let a=rows.filter(r=>JSON.stringify(r.data).toLowerCase().includes(q.toLowerCase())).slice(0,15);document.getElementById('gresults').innerHTML=q?(a.length?a.map(item).join(''):empty('Ничего не найдено','Попробуй другой запрос.')):''}
-function render(){nav();let v={home,projects:()=>listPage('projects'),schedule,tasks,crew,more,talent:()=>listPage('talent'),gear:()=>listPage('gear'),locations:()=>listPage('locations'),budget,documents:()=>listPage('documents')};document.getElementById('view').innerHTML=(v[page]||home)();document.getElementById('fab').classList.toggle('hidden',page==='home')}load();render();
-</script></body></html>
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0b0b0a">
+<title>CINEM — Production OS</title>
+<style>
+:root{
+ --bg:#0b0b0a;--surface:#121210;--surface2:#181815;--surface3:#20201c;
+ --line:rgba(242,231,211,.11);--line2:rgba(242,231,211,.19);
+ --ink:#f0eadd;--soft:#c9c0b1;--muted:#8b8579;--dim:#625e56;
+ --gold:#c8a878;--gold2:#e4c99d;--green:#99ad89;--red:#c77d6e;--blue:#879eae;
+ --serif:Georgia,"Times New Roman",serif;
+}
+*{box-sizing:border-box}
+html{background:var(--bg);scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,"Helvetica Neue",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit}
+button{color:inherit;cursor:pointer}
+a{color:inherit}
+.app{min-height:100vh;padding-bottom:82px}
+.topbar{height:68px;position:sticky;top:0;z-index:20;background:rgba(11,11,10,.94);backdrop-filter:blur(20px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 20px}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.brand img{width:37px;height:37px;object-fit:cover;border-radius:8px;box-shadow:0 0 0 1px #fff2}
+.brandname{font-size:15px;letter-spacing:.31em;font-weight:650;line-height:1.05}
+.brandname small{display:block;color:var(--muted);font-size:8px;letter-spacing:.19em;font-weight:500;margin-top:5px}
+.top-right{display:flex;align-items:center;gap:11px}
+.offline{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:9px;letter-spacing:.13em;text-transform:uppercase}
+.offline:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px #99ad8970}
+.icon-btn{height:36px;width:36px;display:grid;place-items:center;border:1px solid var(--line);background:transparent;border-radius:50%;color:var(--soft)}
+.icon-btn svg{width:17px;height:17px}
+.workspace{max-width:1320px;margin:auto}
+.sidebar{display:none}
+.main{min-width:0;max-width:1040px;margin:auto;padding:28px 20px 46px}
+.eyebrow{font-size:9px;line-height:1.4;letter-spacing:.2em;color:var(--gold);text-transform:uppercase;font-weight:650}
+.masthead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:26px}
+.masthead h1{font-size:32px;line-height:1.06;font-weight:500;letter-spacing:-.055em;margin:8px 0 6px}
+.masthead p{font-size:11px;color:var(--muted);margin:0;max-width:510px;line-height:1.65}
+.heading-serif{font-family:var(--serif);font-weight:400;letter-spacing:-.035em}
+.gold{color:var(--gold2)}
+.action{height:39px;padding:0 14px;border:1px solid var(--line2);background:transparent;border-radius:3px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:10px;letter-spacing:.04em;white-space:nowrap;transition:.18s ease}
+.action svg{width:14px;height:14px}
+.action:hover{border-color:var(--gold);color:var(--gold2)}
+.action.primary{background:var(--gold2);color:#17130d;border-color:var(--gold2);font-weight:700}
+.action.primary:hover{background:#f0d9b2}
+.action.ghost{border-color:transparent;color:var(--muted)}
+.action.danger{color:var(--red)}
+.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 0 30px}
+.metric{padding:14px 12px 14px 0;position:relative}
+.metric:nth-child(odd){border-right:1px solid var(--line)}
+.metric:nth-child(even){padding-left:16px}
+.metric:nth-child(n+3){border-top:1px solid var(--line)}
+.metric label{display:block;color:var(--muted);font-size:8px;letter-spacing:.16em;text-transform:uppercase}
+.metric strong{display:block;font-size:25px;font-weight:450;letter-spacing:-.04em;margin:6px 0 1px}
+.metric small{font-size:9px;color:var(--dim)}
+.feature{position:relative;overflow:hidden;min-height:225px;background:linear-gradient(112deg,#1d1b16 0%,#11110f 67%,#10100f 100%);border:1px solid var(--line);padding:24px 23px;margin-bottom:30px}
+.feature:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 82% 18%,rgba(206,171,119,.2),transparent 36%),linear-gradient(140deg,transparent 58%,rgba(206,171,119,.07));pointer-events:none}
+.feature:after{content:"";position:absolute;width:270px;height:270px;border:1px solid rgba(222,194,151,.15);border-radius:50%;right:-45px;top:-85px;box-shadow:0 0 0 18px rgba(222,194,151,.025),0 0 0 42px rgba(222,194,151,.02)}
+.feature-inner{position:relative;z-index:1;max-width:570px}
+.feature-kicker{display:flex;align-items:center;gap:8px;font-size:8px;letter-spacing:.18em;color:var(--gold2);text-transform:uppercase}
+.feature-kicker:before{content:"";width:19px;height:1px;background:var(--gold)}
+.feature h2{font:400 29px/1.1 var(--serif);letter-spacing:-.035em;margin:17px 0 7px;max-width:500px}
+.feature p{font-size:10px;color:#aaa194;line-height:1.65;max-width:385px;margin:0 0 18px}
+.feature-meta{display:flex;flex-wrap:wrap;gap:17px;margin:17px 0 0;padding-top:13px;border-top:1px solid rgba(255,255,255,.1)}
+.feature-meta span{font-size:9px;color:var(--muted)}
+.feature-meta b{color:var(--soft);font-weight:550;margin-left:4px}
+.section{margin:30px 0}
+.section-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px}
+.section-head h2{font-size:12px;font-weight:600;letter-spacing:.02em;margin:0}
+.section-head .hint{font-size:9px;color:var(--muted)}
+.text-link{border:0;background:transparent;padding:0;color:var(--gold);font-size:9px;letter-spacing:.05em}
+.dashboard-grid{display:grid;grid-template-columns:1fr;gap:26px}
+.timeline{border-top:1px solid var(--line)}
+.timeline-row{display:grid;grid-template-columns:54px 13px minmax(0,1fr);gap:10px;padding:13px 0;border-bottom:1px solid var(--line);align-items:start}
+.timeline-time{font-size:10px;color:var(--soft);padding-top:2px;font-variant-numeric:tabular-nums}
+.timeline-mark{width:7px;height:7px;border-radius:50%;border:1px solid var(--gold);margin:5px auto 0;position:relative}
+.timeline-mark:after{content:"";position:absolute;top:8px;left:2px;height:35px;border-left:1px solid var(--line)}
+.timeline-row:last-child .timeline-mark:after{display:none}
+.timeline-copy b{font-size:11px;font-weight:550;display:block}
+.timeline-copy small{font-size:9px;color:var(--muted);display:block;margin-top:4px}
+.empty-inline{padding:18px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);color:var(--muted);font-size:10px;line-height:1.6}
+.empty-inline b{display:block;color:var(--soft);font-weight:500;font-size:12px;margin-bottom:3px}
+.project-list{border-top:1px solid var(--line)}
+.project-row{display:grid;grid-template-columns:36px minmax(0,1fr) 74px 16px;gap:10px;align-items:center;padding:15px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.project-index{font:italic 16px var(--serif);color:var(--dim)}
+.project-title{font-size:12px;font-weight:550;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.project-sub{font-size:9px;color:var(--muted);display:block;margin-top:4px}
+.project-progress{height:2px;background:#33312b;margin-top:9px;overflow:hidden}
+.project-progress i{height:100%;display:block;background:var(--gold)}
+.project-status{font-size:8px;color:var(--gold);text-align:right;white-space:nowrap}
+.row-arrow{color:var(--dim);width:14px;height:14px}
+.quickbar{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 30px}
+.quickbar button{height:34px;padding:0 11px;background:transparent;border:1px solid var(--line);border-radius:2px;color:var(--soft);font-size:9px;display:flex;align-items:center;gap:7px}
+.quickbar button svg{width:13px;height:13px;color:var(--gold)}
+.quickbar button:hover{border-color:var(--gold)}
+.page-tools{display:flex;gap:8px;align-items:center;margin-bottom:17px}
+.searchbox{height:38px;display:flex;align-items:center;gap:8px;flex:1;min-width:0;border-bottom:1px solid var(--line2)}
+.searchbox svg{width:15px;height:15px;color:var(--muted);flex-shrink:0}
+.searchbox input{width:100%;background:transparent;border:0;outline:0;color:var(--ink);font-size:11px}
+.searchbox input::placeholder{color:var(--dim)}
+.filters{display:flex;gap:6px;overflow:auto;padding:1px 0 10px;margin-bottom:8px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.filter-chip{border:1px solid var(--line);background:transparent;color:var(--muted);font-size:9px;padding:7px 10px;border-radius:30px;white-space:nowrap}
+.filter-chip.active{border-color:var(--gold);color:var(--gold2);background:rgba(200,168,120,.08)}
+.record-list{border-top:1px solid var(--line)}
+.record{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);min-width:0}
+.record-icon{width:34px;height:34px;border:1px solid var(--line);color:var(--gold);display:grid;place-items:center;flex-shrink:0}
+.record-icon svg{width:16px;height:16px}
+.record-main{flex:1;min-width:0;cursor:pointer}
+.record-main b{display:block;font-size:11px;font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.record-main small{display:block;font-size:9px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.record-tail{display:flex;align-items:center;gap:7px;flex-shrink:0}
+.badge{font-size:8px;color:var(--green);letter-spacing:.03em;white-space:nowrap}
+.badge.gold{color:var(--gold2)}
+.mini-btn{border:0;background:transparent;color:var(--muted);padding:6px;display:grid;place-items:center}
+.mini-btn svg{width:15px;height:15px}
+.task-filters{display:flex;gap:17px;border-bottom:1px solid var(--line);margin-bottom:3px;overflow:auto}
+.task-filter{border:0;background:transparent;color:var(--muted);font-size:9px;padding:10px 0;white-space:nowrap;border-bottom:2px solid transparent}
+.task-filter.active{color:var(--gold2);border-color:var(--gold)}
+.task-row{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:11px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
+.task-check{width:15px;height:15px;border:1px solid var(--line2);background:transparent;display:grid;place-items:center}
+.task-check.done{border-color:var(--green);background:rgba(153,173,137,.12);color:var(--green)}
+.task-check svg{width:11px;height:11px}
+.task-copy b{display:block;font-size:11px;font-weight:550}
+.task-copy small{display:block;color:var(--muted);font-size:9px;margin-top:4px}
+.priority{font-size:8px;color:var(--muted);white-space:nowrap}
+.priority.high{color:var(--red)}
+.priority.urgent{color:var(--gold2)}
+.progress-wrap{display:flex;align-items:center;gap:12px;margin:16px 0 21px}
+.progress-line{height:3px;background:#302f2a;flex:1}
+.progress-line i{height:100%;display:block;background:var(--gold)}
+.progress-wrap span{font-size:9px;color:var(--muted);font-variant-numeric:tabular-nums}
+.project-cover{position:relative;overflow:hidden;padding:22px;border:1px solid var(--line);background:linear-gradient(125deg,#201c15,#11110f 80%);margin:15px 0 22px}
+.project-cover:after{content:"";position:absolute;right:-60px;top:-115px;width:260px;height:260px;border:1px solid #c8a87835;border-radius:50%;box-shadow:0 0 0 18px #c8a87808,0 0 0 40px #c8a87807}
+.project-cover h2{position:relative;z-index:1;font:400 30px/1.1 var(--serif);margin:12px 0 6px;max-width:500px}
+.project-cover p{position:relative;z-index:1;font-size:10px;color:var(--muted);margin:0}
+.cover-controls{position:relative;z-index:1;display:flex;gap:7px;flex-wrap:wrap;margin-top:18px}
+.project-tabs{display:flex;gap:17px;overflow:auto;border-bottom:1px solid var(--line);scrollbar-width:none}
+.project-tabs button{border:0;border-bottom:2px solid transparent;background:transparent;padding:10px 0;color:var(--muted);font-size:9px;white-space:nowrap}
+.project-tabs button.active{border-color:var(--gold);color:var(--gold2)}
+.detail-grid{display:grid;grid-template-columns:1fr;gap:1px;background:var(--line);border:1px solid var(--line);margin:15px 0}
+.detail-cell{padding:12px;background:var(--bg)}
+.detail-cell small{display:block;color:var(--muted);font-size:8px;letter-spacing:.12em;text-transform:uppercase}
+.detail-cell b{display:block;font-size:12px;font-weight:500;margin-top:5px}
+.resource-menu{border-top:1px solid var(--line)}
+.resource-link{width:100%;display:flex;align-items:center;gap:13px;padding:14px 0;border:0;border-bottom:1px solid var(--line);background:transparent;text-align:left}
+.resource-link .record-icon{width:35px;height:35px}
+.resource-link b{display:block;font-size:11px;font-weight:550}
+.resource-link small{display:block;color:var(--muted);font-size:9px;margin-top:3px}
+.resource-link .end{margin-left:auto;color:var(--dim)}
+.footer-note{font-size:9px;color:var(--dim);line-height:1.6;border-top:1px solid var(--line);padding-top:15px;margin-top:24px}
+.nav-mobile{position:fixed;left:0;right:0;bottom:0;z-index:25;display:flex;justify-content:space-around;align-items:center;background:rgba(13,13,12,.96);backdrop-filter:blur(18px);border-top:1px solid var(--line);padding:8px 4px max(8px,env(safe-area-inset-bottom))}
+.nav-mobile button{border:0;background:transparent;color:var(--muted);min-width:48px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:8px}
+.nav-mobile svg{width:18px;height:18px;stroke-width:1.5}
+.nav-mobile button.active{color:var(--gold2)}
+.nav-mobile button.add{width:38px;height:38px;min-width:38px;border:1px solid var(--gold);color:var(--gold2);border-radius:50%;justify-content:center}
+.nav-mobile button.add svg{width:17px;height:17px}
+.fab{display:none}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.76);backdrop-filter:blur(5px);z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.modal{background:#151512;border:1px solid var(--line2);width:100%;max-width:650px;max-height:92vh;overflow:auto;padding:19px 18px max(22px,env(safe-area-inset-bottom))}
+.modal-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:19px}
+.modal-head h2{font:400 23px var(--serif);margin:5px 0}
+.modal-head p{font-size:9px;color:var(--muted);margin:0}
+.close{border:1px solid var(--line);background:transparent;width:32px;height:32px;display:grid;place-items:center;color:var(--muted)}
+.close svg{width:15px;height:15px}
+.form-grid{display:grid;grid-template-columns:1fr;gap:13px}
+.field label{display:block;font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;min-height:40px;padding:10px 11px;background:#0d0d0b;border:1px solid var(--line);border-radius:2px;color:var(--ink);outline:0;font-size:11px}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--gold)}
+.field textarea{min-height:78px;resize:vertical}
+.form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;padding-top:15px;border-top:1px solid var(--line)}
+.notice{padding:12px 0;color:var(--muted);font-size:9px;line-height:1.6;border-top:1px solid var(--line);margin-top:16px}
+.empty-state{padding:33px 16px;text-align:center;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.empty-state .empty-symbol{width:42px;height:42px;margin:0 auto 13px;color:var(--gold);opacity:.8}
+.empty-state .empty-symbol svg{width:100%;height:100%;stroke-width:1}
+.empty-state h3{font:400 19px var(--serif);margin:0 0 5px}
+.empty-state p{font-size:9px;color:var(--muted);max-width:260px;margin:0 auto 15px;line-height:1.6}
+@media(min-width:700px){
+ .app{padding-bottom:0}
+ .workspace{display:grid;grid-template-columns:210px minmax(0,1fr);min-height:calc(100vh - 68px)}
+ .sidebar{display:flex;flex-direction:column;position:sticky;top:68px;height:calc(100vh - 68px);border-right:1px solid var(--line);padding:25px 17px}
+ .side-label{font-size:8px;color:var(--dim);letter-spacing:.17em;margin:0 0 10px 9px}
+ .side-nav{display:grid;gap:3px;margin-bottom:27px}
+ .side-nav button{height:40px;border:0;background:transparent;color:var(--muted);display:flex;align-items:center;gap:11px;padding:0 10px;text-align:left;font-size:10px}
+ .side-nav button svg{width:16px;height:16px}
+ .side-nav button.active{color:var(--gold2);background:#c8a87812}
+ .side-bottom{margin-top:auto;border-top:1px solid var(--line);padding-top:14px;font-size:8px;color:var(--dim);letter-spacing:.1em}
+ .main{padding:35px clamp(25px,4vw,55px) 55px}
+ .masthead h1{font-size:39px}
+ .metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .metric,.metric:nth-child(even){padding:15px 15px 15px 0;border-top:0;border-right:1px solid var(--line)}
+ .metric:last-child{border-right:0}
+ .metric strong{font-size:28px}
+ .feature{min-height:245px;padding:29px 32px}
+ .feature h2{font-size:35px}
+ .dashboard-grid{grid-template-columns:1.15fr .85fr;gap:38px}
+ .detail-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .form-grid{grid-template-columns:1fr 1fr}
+ .form-grid .wide{grid-column:1/-1}
+ .nav-mobile{display:none}
+ .modal-bg{align-items:center;padding:20px}
+ .modal{padding:23px;border-radius:4px}
+}
+@media(max-width:370px){
+ .topbar{padding:0 13px}
+ .main{padding:23px 14px 36px}
+ .offline{font-size:8px}
+ .metric strong{font-size:23px}
+ .project-row{grid-template-columns:25px minmax(0,1fr) 62px 12px;gap:7px}
+ .project-status{font-size:7px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+ <div class="brand"><img src="cinem-logo.jpg" alt="CINEM"><div class="brandname">CINEM<small>PRODUCTION OPERATING SYSTEM</small></div></div>
+ <div class="top-right"><span class="offline">ON DEVICE</span><button class="icon-btn" onclick="globalSearch()" aria-label="Поиск"></button><button class="icon-btn" onclick="settings()" aria-label="Настройки"></button></div>
+</header>
+<div class="workspace">
+<aside class="sidebar" id="sidebar"></aside>
+<main class="main" id="view"></main>
+</div>
+<nav class="nav-mobile" id="mobileNav"></nav>
+<div id="modalHost"></div>
+</div>
+<script>
+const MODULES={
+ projects:{title:'Проекты',singular:'проект',icon:'film',group:'WORKSPACE'},
+ schedule:{title:'Расписание',singular:'событие',icon:'calendar',group:'WORKSPACE'},
+ tasks:{title:'Задачи',singular:'задачу',icon:'check-square',group:'WORKSPACE'},
+ crew:{title:'Команда',singular:'участника',icon:'users',group:'WORKSPACE'},
+ talent:{title:'Специалисты',singular:'специалиста',icon:'user-round',group:'RESOURCES'},
+ gear:{title:'Оборудование',singular:'единицу техники',icon:'camera',group:'RESOURCES'},
+ locations:{title:'Локации',singular:'локацию',icon:'map-pin',group:'RESOURCES'},
+ budget:{title:'Бюджет',singular:'расход',icon:'wallet',group:'RESOURCES'},
+ documents:{title:'Документы',singular:'документ',icon:'file-text',group:'RESOURCES'},
+ shots:{title:'Shot list',singular:'план кадра',icon:'aperture',group:'RESOURCES'}
+};
+const PATHS={
+ home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+ film:'<rect x="3" y="3" width="18" height="18" rx="1"/><path d="M7 3v18M17 3v18M3 8h4m-4 8h4m10-8h4m-4 8h4"/>',
+ calendar:'<rect x="3" y="5" width="18" height="16" rx="1"/><path d="M7 3v4m10-4v4M3 10h18M7 14h3m4 0h3m-10 3h3"/>',
+ 'check-square':'<rect x="3" y="3" width="18" height="18" rx="1"/><path d="m7 12 3 3 7-7"/>',
+ users:'<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+ 'user-round':'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+ camera:'<path d="M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z"/><circle cx="12" cy="13" r="4"/>',
+ 'map-pin':'<path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
+ wallet:'<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18M16 15h2"/>',
+ 'file-text':'<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h7m-7 4h7"/>',
+ aperture:'<circle cx="12" cy="12" r="9"/><path d="m14 3 2 6 6 3M21 15l-6 2-3 6M10 21l-2-6-6-3M3 9l6-2 3-6"/>',
+ search:'<circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/>',
+ settings:'<circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8L6.3 12l1.4-2.4 1.7.7a8 8 0 0 1 1.5-.9l.3-1.8H14l.3 1.8a8 8 0 0 1 1.5.9l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1-.1 1.9Z" transform="translate(-1 -1)"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ arrow:'<path d="M5 12h14m-6-6 6 6-6 6"/>',
+ 'arrow-up-right':'<path d="M7 17 17 7M7 7h10v10"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ check:'<path d="m5 12 4 4L19 6"/>',
+ close:'<path d="m6 6 12 12M18 6 6 18"/>',
+ edit:'<path d="m15 5 4 4M4 20l4-.8L19 8a2.1 2.1 0 0 0-3-3L5 16z"/>',
+ trash:'<path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/>',
+ download:'<path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/>',
+ upload:'<path d="M12 16V4m-5 5 5-5 5 5M4 20h16"/>',
+ more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+ folder:'<path d="M3 6h7l2 2h9v11H3z"/>',
+ clapper:'<path d="M3 8h18v13H3zM3 8l2-5 18 2-2 5M8 3l-2 5m8-4-2 4m8-3-2 3"/>',
+ list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+ filmstrip:'<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M8 3v18m8-18v18M4 8h4m-4 8h4m8-8h4m-4 8h4"/>'
+};
+function icon(name,size=16){return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(PATHS[name]||PATHS.folder)+'</svg>'}
+let records=[],page='home',activeProjectId=null,projectTab='overview',searchQuery='',resourceFilter='all',taskFilter='all';
+const native=!!(window.CinemNative&&CinemNative.platform()==='android-sqlite');
+const SCHEMAS={
+ projects:[['name','Название проекта','text',1],['client','Клиент / заказчик','text'],['category','Формат','select',['Фильм','Реклама','Музыкальное видео','Документальный','Событие','Контент']],['status','Этап производства','select',['Разработка','Пре-продакшн','Съёмки','Пост-продакшн','Завершён']],['date','Дата старта','date'],['due','Дата сдачи','date'],['budget','Плановый бюджет (€)','number'],['description','Краткое описание / бриф','textarea']],
+ schedule:[['title','Название события','text',1],['project','Проект','project'],['date','Дата','date',1],['time','Время','time'],['location','Место','text'],['type','Тип события','select',['Съёмочный день','Встреча','Рекогносцировка','Подготовка','Дедлайн','Другое']],['notes','Заметки','textarea']],
+ tasks:[['title','Задача','text',1],['project','Проект','project'],['assignee','Ответственный','text'],['due','Срок','date'],['priority','Приоритет','select',['Низкий','Обычный','Высокий','Срочно']],['status','Статус','select',['План','В работе','Готово']],['description','Описание','textarea']],
+ crew:[['name','Имя и фамилия','text',1],['role','Должность на площадке','text',1],['department','Департамент','select',['Режиссура','Продюсирование','Камера','Свет','Звук','Арт-департамент','Постпродакшн','Логистика','Другое']],['project','Проект','project'],['phone','Телефон','tel'],['email','Email','email'],['rate','Ставка (€)','number'],['notes','Заметки','textarea']],
+ talent:[['name','Имя и фамилия','text',1],['role','Специализация','text',1],['phone','Телефон','tel'],['email','Email','email'],['rate','Ставка (€)','number'],['url','Портфолио','url'],['notes','Заметки','textarea']],
+ gear:[['name','Название / модель','text',1],['category','Категория','select',['Камера','Оптика','Свет','Звук','Грип','Мониторинг','Другое']],['serial','Серийный номер','text'],['condition','Состояние','select',['Отличное','Хорошее','Требует ремонта','Неисправно']],['status','Доступность','select',['Доступно','Зарезервировано','В аренде','Ремонт']],['vendor','Владелец / поставщик','text'],['rate','Аренда за день (€)','number'],['notes','Комплектация / заметки','textarea']],
+ locations:[['name','Название локации','text',1],['address','Адрес','text'],['contact','Контактное лицо','text'],['phone','Телефон','tel'],['type','Тип','select',['Интерьер','Экстерьер','Студия','Павильон','Другое']],['notes','Разрешения и заметки','textarea']],
+ budget:[['title','Статья расхода','text',1],['project','Проект','project'],['category','Категория','select',['Команда','Техника','Локация','Транспорт','Питание','Реквизит','Постпродакшн','Прочее']],['amount','Сумма (€)','number',1],['date','Дата','date'],['vendor','Поставщик','text'],['paid','Оплата','select',['Не оплачено','Оплачено']],['notes','Комментарий','textarea']],
+ documents:[['title','Название документа','text',1],['project','Проект','project'],['type','Тип','select',['Бриф','Договор','Call Sheet','Смета','Релиз','Отчёт','Другое']],['date','Дата','date'],['url','Путь / ссылка на файл','text'],['notes','Описание','textarea']],
+ shots:[['scene','Сцена №','text',1],['slugline','Локация / время сцены','text'],['shot','Кадр / описание действия','textarea',1],['framing','План','select',['Общий','Средний','Крупный','Деталь','POV','Over shoulder']],['movement','Движение камеры','select',['Статика','Панорама','Тилт','Долли','Трек','Ручная камера','Кран / джиб']],['lens','Объектив','text'],['fps','FPS','number'],['project','Проект','project'],['status','Статус','select',['В плане','Снято','Нужен дубль']],['notes','Заметки режиссёра / оператора','textarea']]
+};
+function makeId(){return 'cn_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7)}
+function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function readLocal(){try{records=native?JSON.parse(CinemNative.getAll()):JSON.parse(localStorage.getItem('cinem_records')||'[]');if(native&&!records.length)migrateLegacy()}catch(e){records=[]}}
+function migrateLegacy(){
+ const sources=[['projects','cinem_projects'],['talent','cinem_talent'],['gear','cinem_gear'],['documents','cinem_reports'],['crew','cinem_crew_assignments']];
+ for(const [module,key] of sources){let list=[];try{list=JSON.parse(localStorage.getItem(key)||'[]')}catch(e){}for(const data of list){if(module==='documents'&&!data.title)data.title=data.name||'Старый отчёт';if(module==='crew'&&!data.role)data.role='Участник';const row={id:makeId(),module,data,updatedAt:Date.now()};if(CinemNative.put(JSON.stringify(row)))records.push(row)}}
+}
+function saveRecord(module,data,key){
+ const row={id:key||makeId(),module,data,updatedAt:Date.now()},idx=records.findIndex(x=>x.id===row.id);
+ if(idx<0)records.unshift(row);else records[idx]=row;
+ if(native){if(!CinemNative.put(JSON.stringify(row)))throw new Error('Не удалось записать в локальную базу')}
+ else localStorage.setItem('cinem_records',JSON.stringify(records));
+ return row;
+}
+function removeRecord(key){records=records.filter(x=>x.id!==key);if(native)CinemNative.remove(key);else localStorage.setItem('cinem_records',JSON.stringify(records));}
+function all(module){return records.filter(x=>!module||x.module===module)}
+function getRecord(key){return records.find(x=>x.id===key)}
+function val(r,k){return r?.data?.[k]||''}
+function formatDate(d,year=false){if(!d)return '';let x=new Date(d+'T00:00:00');return isNaN(x)?d:x.toLocaleDateString('ru-RU',{day:'numeric',month:'short',...(year?{year:'numeric'}:{})})}
+function formatMoney(n){return new Intl.NumberFormat('ru-RU',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(Number(n)||0)}
+function isDone(status){return /готов|заверш|снято/i.test(status||'')}
+function statusClass(s){if(/заверш|готов|снято|оплачено/i.test(s||''))return 'green';if(/съём|работе|продакшн|срочно/i.test(s||''))return 'gold';return ''}
+function sectionTitle(title,count,to){return '<div class="section-head"><h2>'+title+'</h2><span class="hint">'+(count??'')+(to?' · <button class="text-link" onclick="navigate(\''+to+'\')">Открыть</button>':'')+'</span></div>'}
+function emptyState(title,desc,action){return '<div class="empty-state"><div class="empty-symbol">'+icon('clapper',40)+'</div><h3>'+title+'</h3><p>'+desc+'</p>'+(action||'')+'</div>'}
+function renderSidebar(){
+ const sections=[['WORKSPACE',['home','projects','schedule','tasks','crew']],['LIBRARY',['talent','gear','locations','budget','documents','shots']]];
+ document.getElementById('sidebar').innerHTML=sections.map(([label,keys])=>'<div class="side-label">'+label+'</div><div class="side-nav">'+keys.map(k=>'<button class="'+(page===k?'active':'')+'" onclick="navigate(\''+k+'\')">'+icon(k==='home'?'home':MODULES[k].icon)+'<span>'+(k==='home'?'Обзор':MODULES[k].title)+'</span></button>').join('')+'</div>').join('')+'<div class="side-bottom">CINEM · OFFLINE WORKSPACE<br>LOCAL DATABASE · NO CLOUD</div>';
+}
+function renderMobileNav(){
+ const keys=['home','projects','schedule','tasks','crew'];
+ document.getElementById('mobileNav').innerHTML=keys.slice(0,2).map(k=>'<button class="'+(page===k?'active':'')+'" onclick="navigate(\''+k+'\')">'+icon(k==='home'?'home':MODULES[k].icon)+'<span>'+(k==='home'?'Обзор':MODULES[k].title)+'</span></button>').join('')+'<button class="add" onclick="quickCreate()">'+icon('plus',18)+'</button>'+keys.slice(2).map(k=>'<button class="'+(page===k?'active':'')+'" onclick="navigate(\''+k+'\')">'+icon(MODULES[k].icon)+'<span>'+MODULES[k].title+'</span></button>').join('');
+}
+function navigate(p){page=p;searchQuery='';render()}
+function masthead(kicker,title,desc,button=''){return '<div class="masthead"><div><div class="eyebrow">'+kicker+'</div><h1>'+title+'</h1><p>'+desc+'</p></div>'+(button||'')+'</div>'}
+function projectProgress(project){let tasks=all('tasks').filter(x=>val(x,'project')===val(project,'name'));if(!tasks.length)return 0;return Math.round(tasks.filter(x=>isDone(val(x,'status'))).length/tasks.length*100)}
+function projectRow(r,i){let d=r.data||{},progress=projectProgress(r);return '<div class="project-row" onclick="openProject(\''+r.id+'\')"><span class="project-index">'+String(i+1).padStart(2,'0')+'</span><div><span class="project-title">'+escapeHtml(d.name||'Без названия')+'</span><span class="project-sub">'+escapeHtml([d.category,d.client, d.due?'до '+formatDate(d.due):''].filter(Boolean).join(' · ')||'Новый проект')+'</span><div class="project-progress"><i style="width:'+progress+'%"></i></div></div><span class="project-status">'+escapeHtml(d.status||'Разработка')+'</span>'+icon('arrow-up-right',14)+'</div>'}
+function recordRow(r){
+ const d=r.data||{},meta=MODULES[r.module]||{icon:'folder',title:r.module};
+ const name=d.name||d.title||('Сцена '+(d.scene||''))||'Без названия';
+ const sub=[d.role,d.category,d.project,d.date?formatDate(d.date):'',d.due?'до '+formatDate(d.due):''].filter(Boolean).join(' · ')||meta.title;
+ const status=d.status||d.paid||'';
+ return '<div class="record"><div class="record-icon">'+icon(meta.icon)+'</div><div class="record-main" onclick="'+(r.module==='projects'?'openProject(\''+r.id+'\')':'showRecord(\''+r.id+'\')')+'"><b>'+escapeHtml(name)+'</b><small>'+escapeHtml(sub)+'</small></div><div class="record-tail">'+(status?'<span class="badge '+statusClass(status)+'">'+escapeHtml(status)+'</span>':'')+'<button class="mini-btn" onclick="editRecord(\''+r.id+'\')" aria-label="Изменить">'+icon('more')+'</button></div></div>';
+}
+function dashboard(){
+ const projects=all('projects'),tasks=all('tasks'),crew=all('crew'),events=all('schedule').slice().sort((a,b)=>(a.data.date||'').localeCompare(b.data.date||''));
+ const openTasks=tasks.filter(x=>!isDone(val(x,'status'))),today=new Date().toISOString().slice(0,10),upcoming=events.filter(x=>(x.data.date||'')>=today).slice(0,4);
+ const spend=all('budget').reduce((s,x)=>s+(Number(val(x,'amount'))||0),0),active=projects.find(x=>!/заверш/i.test(val(x,'status'))) || projects[0];
+ let featured=active?'<section class="feature"><div class="feature-inner"><div class="feature-kicker">CURRENT PRODUCTION · '+escapeHtml(val(active,'status')||'IN DEVELOPMENT')+'</div><h2>'+escapeHtml(val(active,'name'))+'</h2><p>'+escapeHtml(val(active,'description')||'Производственный проект. Открой карточку, чтобы управлять командой, съёмочными днями, кадрами и расходами.')+'</p><button class="action primary" onclick="openProject(\''+active.id+'\')">Открыть производство '+icon('arrow-up-right',13)+'</button><div class="feature-meta"><span>ФОРМАТ<b>'+escapeHtml(val(active,'category')||'—')+'</b></span><span>ДЕДЛАЙН<b>'+escapeHtml(formatDate(val(active,'due'))||'Не задан')+'</b></span><span>ГОТОВО<b>'+projectProgress(active)+'%</b></span></div></div></section>': '<section class="feature"><div class="feature-inner"><div class="feature-kicker">YOUR PRODUCTION SPACE</div><h2>Каждый кадр начинается с плана.</h2><p>Создай первый проект. Собери команду, распиши съёмки, веди shot list и бюджет — всё останется на этом устройстве.</p><button class="action primary" onclick="openForm(\'projects\')">Создать первый проект '+icon('arrow-up-right',13)+'</button></div></section>';
+ const metrics='<div class="metrics"><div class="metric"><label>Производства</label><strong>'+projects.length.toString().padStart(2,'0')+'</strong><small>в рабочем архиве</small></div><div class="metric"><label>Открытые задачи</label><strong>'+openTasks.length.toString().padStart(2,'0')+'</strong><small>ожидают выполнения</small></div><div class="metric"><label>Команда</label><strong>'+crew.length.toString().padStart(2,'0')+'</strong><small>участников</small></div><div class="metric"><label>Учтённые расходы</label><strong style="font-size:21px">'+formatMoney(spend)+'</strong><small>по всем проектам</small></div></div>';
+ const timeline=upcoming.length?'<div class="timeline">'+upcoming.map(e=>'<div class="timeline-row"><div class="timeline-time">'+escapeHtml(formatDate(val(e,'date')))+'<br>'+escapeHtml(val(e,'time'))+'</div><div class="timeline-mark"></div><div class="timeline-copy"><b>'+escapeHtml(val(e,'title'))+'</b><small>'+escapeHtml([val(e,'type'),val(e,'location'),val(e,'project')].filter(Boolean).join(' · '))+'</small></div></div>').join('')+'</div>':emptyState('Съёмочный график пуст','Добавь съёмочный день, встречу или дедлайн.', '<button class="action" onclick="openForm(\'schedule\')">Добавить событие '+icon('plus',12)+'</button>');
+ const todo=openTasks.slice(0,5).map(t=>'<div class="task-row"><button class="task-check '+(isDone(val(t,'status'))?'done':'')+'" onclick="toggleTask(\''+t.id+'\')">'+(isDone(val(t,'status'))?icon('check',10):'')+'</button><div class="task-copy"><b>'+escapeHtml(val(t,'title'))+'</b><small>'+escapeHtml([val(t,'project'),val(t,'assignee'),val(t,'due')?formatDate(val(t,'due')):''].filter(Boolean).join(' · '))+'</small></div><span class="priority '+(/срочно/i.test(val(t,'priority'))?'urgent':/высок/i.test(val(t,'priority'))?'high':'')+'">'+escapeHtml(val(t,'priority')||'ОБЫЧНО')+'</span></div>').join('');
+ return '<div class="eyebrow">'+new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})+' · PRODUCTION CONTROL</div><div style="font:400 31px/1.08 var(--serif);margin:8px 0 20px">Добро пожаловать в <span class="gold">CINEM.</span></div>'+featured+metrics+'<div class="quickbar"><button onclick="openForm(\'projects\')">'+icon('plus')+'Новый проект</button><button onclick="openForm(\'schedule\')">'+icon('calendar')+'Съёмочный день</button><button onclick="openForm(\'tasks\')">'+icon('check-square')+'Новая задача</button><button onclick="openForm(\'shots\')">'+icon('aperture')+'Новый кадр</button></div><div class="dashboard-grid"><section class="section"><div class="section-head"><h2>Ближайшие события</h2><button class="text-link" onclick="navigate(\'schedule\')">ВЕСЬ КАЛЕНДАРЬ</button></div>'+timeline+'</section><section class="section"><div class="section-head"><h2>В фокусе</h2><button class="text-link" onclick="navigate(\'tasks\')">ВСЕ ЗАДАЧИ</button></div>'+(todo||emptyState('Нет открытых задач','Можно выдохнуть. Или запланировать следующий шаг.'))+'</section></div><section class="section"><div class="section-head"><h2>Последние производства</h2><button class="text-link" onclick="navigate(\'projects\')">ВСЕ ПРОЕКТЫ</button></div><div class="project-list">'+(projects.length?projects.slice().reverse().slice(0,5).map(projectRow).join(''): '<div class="empty-inline">Проектов пока нет. Создай первый production workspace.</div>')+'</div></section><div class="footer-note">CINEM · LOCAL PRODUCTION WORKSPACE · '+(native?'SQLITE ON DEVICE':'BROWSER LOCAL STORAGE')+'<br>Рабочие данные остаются на устройстве. Подключение к облаку не требуется.</div>';
+}
+function renderProjects(){
+ let arr=all('projects').slice().reverse();
+ const active=arr.filter(x=>!/заверш/i.test(val(x,'status'))).length;
+ return masthead('PRODUCTION LIBRARY','Проекты','Каждое производство — отдельное пространство с командой, расписанием, задачами, кадрами и затратами.','<button class="action primary" onclick="openForm(\'projects\')">'+icon('plus',13)+'Новый проект</button>')+'<div class="filters"><button class="filter-chip active" onclick="projectFilter(\'all\',this)">Все · '+arr.length+'</button><button class="filter-chip" onclick="projectFilter(\'active\',this)">В работе · '+active+'</button><button class="filter-chip" onclick="projectFilter(\'done\',this)">Завершённые</button></div><div class="project-list" id="projectList">'+(arr.length?arr.map(projectRow).join(''):emptyState('Пока нет производств','Создай проект, чтобы собрать всю информацию о будущих съёмках.','<button class="action primary" onclick="openForm(\'projects\')">Создать проект '+icon('plus',12)+'</button>'))+'</div>';
+}
+function projectFilter(type,button){document.querySelectorAll('.filters .filter-chip').forEach(x=>x.classList.remove('active'));button.classList.add('active');let arr=all('projects').slice().reverse();if(type==='active')arr=arr.filter(x=>!/заверш/i.test(val(x,'status')));if(type==='done')arr=arr.filter(x=>/заверш/i.test(val(x,'status')));document.getElementById('projectList').innerHTML=arr.length?arr.map(projectRow).join(''):emptyState('Здесь пока пусто','Записей с таким статусом пока нет.')}
+function openProject(id){activeProjectId=id;projectTab='overview';page='project';render()}
+function projectScreen(){
+ const p=getRecord(activeProjectId);if(!p){page='projects';return renderProjects()}
+ const name=val(p,'name'),related=m=>all(m).filter(r=>val(r,'project')===name);
+ const tasks=related('tasks'),doneCount=tasks.filter(t=>isDone(val(t,'status'))).length,crew=related('crew'),events=related('schedule'),shots=related('shots'),expenses=related('budget').reduce((s,x)=>s+(Number(val(x,'amount'))||0),0);
+ const tabs=['overview','schedule','tasks','crew','shots','budget'];
+ const tabLabels={overview:'Обзор',schedule:'Расписание',tasks:'Задачи',crew:'Команда',shots:'Shot list',budget:'Бюджет'};
+ let body='';
+ if(projectTab==='overview'){
+  body='<div class="detail-grid"><div class="detail-cell"><small>Формат</small><b>'+escapeHtml(val(p,'category')||'Не указан')+'</b></div><div class="detail-cell"><small>Этап</small><b>'+escapeHtml(val(p,'status')||'Разработка')+'</b></div><div class="detail-cell"><small>Дедлайн</small><b>'+escapeHtml(formatDate(val(p,'due'))||'Не задан')+'</b></div><div class="detail-cell"><small>Бюджет</small><b>'+formatMoney(val(p,'budget'))+'</b></div></div><div class="progress-wrap"><div class="progress-line"><i style="width:'+projectProgress(p)+'%"></i></div><span>'+projectProgress(p)+'% задач закрыто</span></div><div class="dashboard-grid"><section><div class="section-head"><h2>Ближайшие съёмки</h2><button class="text-link" onclick="projectTab=\'schedule\';render()">ОТКРЫТЬ</button></div><div class="timeline">'+(events.length?events.slice().sort((a,b)=>(a.data.date||'').localeCompare(b.data.date||'')).slice(0,3).map(e=>'<div class="timeline-row"><div class="timeline-time">'+formatDate(val(e,'date'))+'<br>'+escapeHtml(val(e,'time'))+'</div><div class="timeline-mark"></div><div class="timeline-copy"><b>'+escapeHtml(val(e,'title'))+'</b><small>'+escapeHtml([val(e,'type'),val(e,'location')].filter(Boolean).join(' · '))+'</small></div></div>').join(''):'<div class="empty-inline">Съёмочные дни ещё не запланированы.</div>')+'</div></section><section><div class="section-head"><h2>Команда проекта</h2><button class="text-link" onclick="projectTab=\'crew\';render()">ОТКРЫТЬ</button></div><div class="record-list">'+(crew.length?crew.slice(0,4).map(recordRow).join(''):'<div class="empty-inline">Участники ещё не назначены.</div>')+'</div></section></div><div class="section"><div class="section-head"><h2>Рабочее описание</h2><button class="text-link" onclick="editRecord(\''+p.id+'\')">РЕДАКТИРОВАТЬ</button></div><p class="desc">'+escapeHtml(val(p,'description')||'Добавь бриф проекта, чтобы команда видела творческую задачу и контекст производства.')+'</p></div>';
+ }else if(projectTab==='schedule'){body='<div class="section-head"><h2>Съёмочные дни и встречи</h2><button class="action" onclick="openForm(\'schedule\',null,\''+escapeHtml(name)+'\')">'+icon('plus',12)+'Добавить</button></div><div class="record-list">'+(events.length?events.slice().sort((a,b)=>(a.data.date||'').localeCompare(b.data.date||'')).map(recordRow).join(''):emptyState('Нет событий','Добавь съёмочный день, встречу или дедлайн.','<button class="action primary" onclick="openForm(\'schedule\',null,\''+escapeHtml(name)+'\')">Запланировать '+icon('plus',12)+'</button>'))+'</div>';
+ }else if(projectTab==='tasks'){body='<div class="section-head"><h2>Задачи проекта</h2><button class="action" onclick="openForm(\'tasks\',null,\''+escapeHtml(name)+'\')">'+icon('plus',12)+'Добавить</button></div><div class="record-list">'+(tasks.length?tasks.map(taskRow).join(''):emptyState('Список задач пуст','Разбей производство на конкретные действия.','<button class="action primary" onclick="openForm(\'tasks\',null,\''+escapeHtml(name)+'\')">Добавить задачу '+icon('plus',12)+'</button>'))+'</div>';
+ }else if(projectTab==='crew'){body='<div class="section-head"><h2>Команда проекта</h2><button class="action" onclick="openForm(\'crew\',null,\''+escapeHtml(name)+'\')">'+icon('plus',12)+'Добавить</button></div><div class="record-list">'+(crew.length?crew.map(recordRow).join(''):emptyState('Команда не собрана','Добавь специалистов и закрепи за ними роли.','<button class="action primary" onclick="openForm(\'crew\',null,\''+escapeHtml(name)+'\')">Добавить участника '+icon('plus',12)+'</button>'))+'</div>';
+ }else if(projectTab==='shots'){body='<div class="section-head"><h2>Shot list</h2><button class="action" onclick="openForm(\'shots\',null,\''+escapeHtml(name)+'\')">'+icon('plus',12)+'Новый кадр</button></div><div class="record-list">'+(shots.length?shots.map(recordRow).join(''):emptyState('Пока нет кадров','Собери покадровый план сцены: план, движение камеры, оптика и статус.','<button class="action primary" onclick="openForm(\'shots\',null,\''+escapeHtml(name)+'\')">Добавить кадр '+icon('plus',12)+'</button>'))+'</div>';
+ }else if(projectTab==='budget'){const rows=related('budget');body='<div class="feature" style="min-height:auto"><div class="feature-kicker">PROJECT COST CONTROL</div><h2>'+formatMoney(expenses)+'</h2><p>Фактические расходы, внесённые в CINEM.</p><div class="feature-meta"><span>ПЛАН<b>'+formatMoney(val(p,'budget'))+'</b></span><span>ОСТАТОК<b>'+formatMoney(Math.max(0,(Number(val(p,'budget'))||0)-expenses))+'</b></span></div></div><div class="section-head"><h2>Операции</h2><button class="action" onclick="openForm(\'budget\',null,\''+escapeHtml(name)+'\')">'+icon('plus',12)+'Расход</button></div><div class="record-list">'+(rows.length?rows.map(recordRow).join(''):'<div class="empty-inline">Расходов по этому проекту пока нет.</div>')+'</div>'}
+ return '<button class="action ghost" onclick="navigate(\'projects\')" style="margin-bottom:17px">'+icon('arrow',13)+'Все проекты</button><div class="eyebrow">PRODUCTION FILE / '+String(all('projects').indexOf(p)+1).padStart(2,'0')+'</div><section class="project-cover"><div class="feature-kicker">'+escapeHtml(val(p,'category')||'PRODUCTION')+' · '+escapeHtml(val(p,'status')||'DEVELOPMENT')+'</div><h2>'+escapeHtml(name)+'</h2><p>'+escapeHtml(val(p,'client')||'Независимое производство')+'</p><div class="cover-controls"><button class="action primary" onclick="editRecord(\''+p.id+'\')">'+icon('edit',12)+'Редактировать проект</button><button class="action" onclick="openForm(\'documents\',null,\''+escapeHtml(name)+'\')">'+icon('file-text',12)+'Добавить документ</button></div></section><div class="project-tabs">'+tabs.map(t=>'<button class="'+(projectTab===t?'active':'')+'" onclick="projectTab=\''+t+'\';render()">'+tabLabels[t]+'</button>').join('')+'</div><div style="padding-top:18px">'+body+'</div>';
+}
+function taskRow(r){
+ const d=r.data,done=isDone(d.status);
+ return '<div class="task-row"><button class="task-check '+(done?'done':'')+'" onclick="toggleTask(\''+r.id+'\')">'+(done?icon('check',10):'')+'</button><div class="task-copy" onclick="showRecord(\''+r.id+'\')"><b style="'+(done?'text-decoration:line-through;color:var(--muted)':'')+'">'+escapeHtml(d.title)+'</b><small>'+escapeHtml([d.assignee,d.due?formatDate(d.due):'',d.project].filter(Boolean).join(' · '))+'</small></div><span class="priority '+(/срочно/i.test(d.priority||'')?'urgent':/высок/i.test(d.priority||'')?'high':'')+'">'+escapeHtml(d.status||'План')+'</span></div>';
+}
+function renderSchedule(){
+ const events=all('schedule').slice().sort((a,b)=>(a.data.date||'').localeCompare(b.data.date||''));
+ const sorted=events.reduce((acc,e)=>{let key=e.data.date||'Без даты';(acc[key]??=[]).push(e);return acc},{});
+ return masthead('PRODUCTION CALENDAR','Расписание','Съёмочные дни, встречи, рекогносцировки и контрольные даты.','<button class="action primary" onclick="openForm(\'schedule\')">'+icon('plus',13)+'Событие</button>')+'<div class="page-tools"><div class="searchbox">'+icon('search')+'<input placeholder="Найти событие..." oninput="searchQuery=this.value;filterList(\'schedule\')"></div></div><div id="scheduleList">'+(events.length?Object.entries(sorted).map(([date,items])=>'<section class="section"><div class="eyebrow">'+escapeHtml(date==='Без даты'?date:formatDate(date,true))+'</div><div class="record-list">'+items.map(recordRow).join('')+'</div></section>').join(''):emptyState('Календарь пока пуст','Запланируй первый съёмочный день или встречу.','<button class="action primary" onclick="openForm(\'schedule\')">Добавить событие '+icon('plus',12)+'</button>'))+'</div>';
+}
+function renderTasks(){
+ const tasks=all('tasks').slice().sort((a,b)=>(a.data.due||'').localeCompare(b.data.due||''));
+ const active=tasks.filter(x=>!isDone(val(x,'status'))).length,completed=tasks.length-active,rate=tasks.length?Math.round(completed/tasks.length*100):0;
+ return masthead('DAILY OPERATIONS','Задачи',active+' активных · '+completed+' завершено','<button class="action primary" onclick="openForm(\'tasks\')">'+icon('plus',13)+'Новая задача</button>')+'<div class="progress-wrap"><div class="progress-line"><i style="width:'+rate+'%"></i></div><span>'+rate+'% закрыто</span></div><div class="task-filters"><button class="task-filter '+(taskFilter==='all'?'active':'')+'" onclick="setTaskFilter(\'all\')">Все · '+tasks.length+'</button><button class="task-filter '+(taskFilter==='open'?'active':'')+'" onclick="setTaskFilter(\'open\')">Открытые · '+active+'</button><button class="task-filter '+(taskFilter==='working'?'active':'')+'" onclick="setTaskFilter(\'working\')">В работе</button><button class="task-filter '+(taskFilter==='done'?'active':'')+'" onclick="setTaskFilter(\'done\')">Готово</button></div><div class="record-list" id="taskList">'+taskListHtml(tasks)+'</div>';
+}
+function taskListHtml(tasks){let a=tasks;if(taskFilter==='open')a=a.filter(x=>!isDone(val(x,'status')));if(taskFilter==='working')a=a.filter(x=>val(x,'status')==='В работе');if(taskFilter==='done')a=a.filter(x=>isDone(val(x,'status')));return a.length?a.map(taskRow).join(''):emptyState('Задач в этом списке нет','Выбери другой фильтр или добавь новую задачу.','<button class="action" onclick="openForm(\'tasks\')">Добавить задачу '+icon('plus',12)+'</button>')}
+function setTaskFilter(f){taskFilter=f;render()}
+function toggleTask(id){let r=getRecord(id);if(!r)return;saveRecord('tasks',{...r.data,status:isDone(r.data.status)?'В работе':'Готово'},id);render()}
+function renderCrew(){
+ let crew=all('crew'),byDept=crew.reduce((a,r)=>{let k=r.data.department||'Другое';(a[k]??=[]).push(r);return a},{});
+ return masthead('PEOPLE & CREW','Команда',crew.length+' человек в производственной базе.','<button class="action primary" onclick="openForm(\'crew\')">'+icon('plus',13)+'Добавить человека</button>')+'<div class="record-list">'+(crew.length?Object.entries(byDept).map(([dept,items])=>'<section class="section"><div class="eyebrow">'+escapeHtml(dept)+' · '+items.length+'</div>'+items.map(recordRow).join('')+'</section>').join(''):emptyState('Команда ещё не собрана','Добавляй режиссёров, операторов, продюсеров и специалистов департаментов.','<button class="action primary" onclick="openForm(\'crew\')">Добавить участника '+icon('plus',12)+'</button>'))+'</div>';
+}
+function renderResources(){
+ const modules=['talent','gear','locations','budget','documents','shots'];
+ return masthead('PRODUCTION LIBRARY','Библиотека','Все вспомогательные инструменты производства в одном месте.')+'<div class="resource-menu">'+modules.map(k=>'<button class="resource-link" onclick="navigate(\''+k+'\')"><span class="record-icon">'+icon(MODULES[k].icon)+'</span><span><b>'+MODULES[k].title+'</b><small>'+all(k).length+' записей · '+MODULES[k].singular+'</small></span><span class="end">'+icon('arrow-up-right',14)+'</span></button>').join('')+'<button class="resource-link" onclick="settings()"><span class="record-icon">'+icon('settings')+'</span><span><b>Настройки и резервные копии</b><small>Экспорт и восстановление данных</small></span><span class="end">'+icon('arrow-up-right',14)+'</span></button></div><div class="footer-note">Всё содержимое хранится локально на устройстве. CINEM не требует регистрации, облачного аккаунта или внешнего сервера.</div>';
+}
+function renderList(module){
+ const meta=MODULES[module];let list=all(module).slice().reverse();
+ let desc={talent:'Контакты, специализации и портфолио специалистов.',gear:'Камеры, оптика, свет, звук и другое оборудование.',locations:'Съёмочные локации, адреса, контакты и разрешения.',budget:'Фактические расходы и платежи производства.',documents:'Брифы, договоры, call sheets и производственные файлы.',shots:'Кадры и технический план съёмки.'}[module]||'Локальная база CINEM.';
+ return masthead('PRODUCTION LIBRARY',meta.title,desc,'<button class="action primary" onclick="openForm(\''+module+'\')">'+icon('plus',13)+'Добавить</button>')+'<div class="page-tools"><div class="searchbox">'+icon('search')+'<input value="'+escapeHtml(searchQuery)+'" placeholder="Поиск по базе..." oninput="searchQuery=this.value;filterList(\''+module+'\')"></div></div><div class="record-list" id="moduleList">'+(list.length?list.map(recordRow).join(''):emptyState('База пока пуста','Добавь первую запись, чтобы собрать рабочую библиотеку.','<button class="action primary" onclick="openForm(\''+module+'\')">Добавить '+meta.singular+' '+icon('plus',12)+'</button>'))+'</div>';
+}
+function filterList(module){let a=all(module).slice().reverse().filter(r=>JSON.stringify(r.data).toLowerCase().includes(searchQuery.toLowerCase()));document.getElementById('moduleList').innerHTML=a.length?a.map(recordRow).join(''):emptyState('Ничего не найдено','Попробуй изменить запрос.')}
+function projectOption(name){return '<option value="'+escapeHtml(name)+'">'+escapeHtml(name)+'</option>'}
+function openForm(module,id=null,projectName=''){
+ const current=id?getRecord(id):null,data=current?current.data:{};
+ const fields=SCHEMAS[module];if(!fields)return;
+ const html=fields.map(f=>{
+  const [key,label,type,requiredOrOptions,optionsArg]=f,required=requiredOrOptions===1||requiredOrOptions===true,options=Array.isArray(requiredOrOptions)?requiredOrOptions:optionsArg,value=data[key]??(key==='project'?projectName:'');
+  let control='';
+  if(type==='textarea')control='<textarea name="'+key+'" '+(required?'required':'')+'>'+escapeHtml(value)+'</textarea>';
+  else if(type==='select')control='<select name="'+key+'" '+(required?'required':'')+'><option value="">Не выбрано</option>'+options.map(o=>'<option value="'+escapeHtml(o)+'" '+(value===o?'selected':'')+'>'+escapeHtml(o)+'</option>').join('')+'</select>';
+  else if(type==='project')control='<select name="'+key+'"><option value="">Без проекта</option>'+all('projects').map(p=>projectOption(val(p,'name'))).join('').replace('value="'+escapeHtml(value)+'"','value="'+escapeHtml(value)+'" selected')+'</select>';
+  else control='<input type="'+type+'" name="'+key+'" value="'+escapeHtml(value)+'" '+(required?'required':'')+'>';
+  return '<div class="field '+(type==='textarea'?'wide':'')+'"><label>'+label+(required?' · ОБЯЗАТЕЛЬНО':'')+'</label>'+control+'</div>';
+ }).join('');
+ const meta=MODULES[module];
+ showModal('<div class="modal-head"><div><div class="eyebrow">'+meta.title.toUpperCase()+'</div><h2>'+(current?'Изменить запись':'Новая запись')+'</h2><p>Изменения сохраняются на этом устройстве.</p></div><button class="close" onclick="closeModal()">'+icon('close')+'</button></div><form id="recordForm"><div class="form-grid">'+html+'</div><div class="form-actions"><button type="button" class="action" onclick="closeModal()">Отмена</button><button class="action primary" type="submit">Сохранить '+icon('arrow',12)+'</button></div></form>');
+ document.getElementById('recordForm').onsubmit=e=>{e.preventDefault();try{saveRecord(module,Object.fromEntries(new FormData(e.target)),id);closeModal();render()}catch(err){alert(err.message)}};
+}
+function editRecord(id){let r=getRecord(id);if(r)openForm(r.module,id)}
+function showRecord(id){
+ let r=getRecord(id);if(!r)return;let d=r.data,m=MODULES[r.module];
+ let lines=Object.entries(d).filter(([k,v])=>v).map(([k,v])=>'<div class="detail-cell"><small>'+escapeHtml(k)+'</small><b>'+escapeHtml(v)+'</b></div>').join('');
+ showModal('<div class="modal-head"><div><div class="eyebrow">'+m.title.toUpperCase()+'</div><h2>' + escapeHtml(d.name||d.title||'Запись')+'</h2><p>Сохранено локально</p></div><button class="close" onclick="closeModal()">'+icon('close')+'</button></div><div class="detail-grid" style="grid-template-columns:1fr 1fr">'+lines+'</div><div class="form-actions"><button class="action danger" onclick="confirmDelete(\''+r.id+'\')">'+icon('trash',12)+'Удалить</button><button class="action primary" onclick="closeModal();editRecord(\''+r.id+'\')">'+icon('edit',12)+'Редактировать</button></div>');
+}
+function confirmDelete(id){if(confirm('Удалить эту запись?')){removeRecord(id);closeModal();render()}}
+function showModal(content){document.getElementById('modalHost').innerHTML='<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">'+content+'</div></div>'}
+function closeModal(){document.getElementById('modalHost').innerHTML=''}
+function quickCreate(){
+ const keys=['projects','schedule','tasks','crew','shots','budget'];
+ showModal('<div class="modal-head"><div><div class="eyebrow">QUICK ACTION</div><h2>Что создаём?</h2><p>Выбери тип производственной записи.</p></div><button class="close" onclick="closeModal()">'+icon('close')+'</button></div><div class="resource-menu">'+keys.map(k=>'<button class="resource-link" onclick="closeModal();openForm(\''+k+'\')"><span class="record-icon">'+icon(MODULES[k].icon)+'</span><span><b>'+MODULES[k].title.slice(0,-1)+'</b><small>'+MODULES[k].title+'</small></span><span class="end">'+icon('arrow-up-right')+'</span></button>').join('')+'</div>');
+}
+function globalSearch(){
+ showModal('<div class="modal-head"><div><div class="eyebrow">CINEM INDEX</div><h2>Поиск по рабочему пространству</h2></div><button class="close" onclick="closeModal()">'+icon('close')+'</button></div><div class="searchbox">'+icon('search')+'<input id="globalQuery" placeholder="Проект, человек, сцена, задача..." oninput="searchEverywhere(this.value)" autofocus></div><div id="globalResults" class="record-list" style="margin-top:15px"></div>');
+}
+function searchEverywhere(q){let a=records.filter(r=>JSON.stringify(r.data).toLowerCase().includes(q.toLowerCase())).slice(0,20);document.getElementById('globalResults').innerHTML=q?(a.length?a.map(recordRow).join(''):emptyState('Совпадений нет','Попробуй другой запрос.')):''}
+function settings(){
+ showModal('<div class="modal-head"><div><div class="eyebrow">LOCAL WORKSPACE</div><h2>Настройки</h2><p>CINEM работает без внешних серверов.</p></div><button class="close" onclick="closeModal()">'+icon('close')+'</button></div><div class="detail-grid" style="grid-template-columns:1fr 1fr"><div class="detail-cell"><small>Хранилище</small><b>'+(native?'SQLite / Android':'Local Storage')+'</b></div><div class="detail-cell"><small>Записей</small><b>'+records.length+'</b></div></div><div class="notice">База находится внутри приложения. При удалении приложения Android может удалить её вместе с данными. Регулярно создавай резервные копии.</div><div class="section-head"><h2>Резервная копия</h2></div><div class="form-actions" style="justify-content:flex-start"><button class="action primary" onclick="exportBackup()">'+icon('download',13)+'Экспортировать</button><button class="action" onclick="importBackupPrompt()">'+icon('upload',13)+'Импортировать</button></div><div class="notice">CINEM · 0.3.0 · OFFLINE FIRST</div>');
+}
+function exportBackup(){
+ const json=JSON.stringify({app:'CINEM',version:2,createdAt:new Date().toISOString(),records},null,2);
+ if(native)CinemNative.copy(json);
+ else{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([json],{type:'application/json'}));a.href=u;a.download='cinem-backup.json';a.click();URL.revokeObjectURL(u)}
+}
+function importBackupPrompt(){
+ showModal('<div class="modal-head"><div><div class="eyebrow">RESTORE</div><h2>Импорт копии</h2><p>Текущая база будет заменена содержимым файла.</p></div><button class="close" onclick="closeModal()">'+icon('close')+'</button></div><div class="field"><label>JSON РЕЗЕРВНОЙ КОПИИ</label><textarea id="backupInput" style="min-height:160px" placeholder="Вставь сюда содержимое cinem-backup.json"></textarea></div><div class="form-actions"><button class="action" onclick="closeModal()">Отмена</button><button class="action primary" onclick="restoreBackup()">Восстановить</button></div>');
+}
+function restoreBackup(){
+ try{const parsed=JSON.parse(document.getElementById('backupInput').value),items=Array.isArray(parsed)?parsed:parsed.records;if(!Array.isArray(items))throw new Error('Неверный формат');
+  if(native){if(!CinemNative.importBackup(JSON.stringify(items)))throw new Error('База отклонила резервную копию')}
+  else{records=items;localStorage.setItem('cinem_records',JSON.stringify(records))}
+  readLocal();closeModal();render();alert('Резервная копия восстановлена');
+ }catch(e){alert('Не удалось импортировать: '+e.message)}
+}
+function render(){
+ renderSidebar();renderMobileNav();
+ const views={home:dashboard,projects:renderProjects,schedule:renderSchedule,tasks:renderTasks,crew:renderCrew,more:renderResources,project:projectScreen,talent:()=>renderList('talent'),gear:()=>renderList('gear'),locations:()=>renderList('locations'),budget:()=>renderList('budget'),documents:()=>renderList('documents'),shots:()=>renderList('shots')};
+ document.getElementById('view').innerHTML=(views[page]||dashboard)();
+}
+readLocal();render();
+</script>
+</body>
+</html>
