@@ -573,7 +573,7 @@ function renderMediaGrid(items,recordId,preview){
  return '<div class="media-grid">'+items.slice(0,18).map(item=>{
   const src=item.localUrl||item.url||'',type=item.type||'image',id=item.id||'';
   let media=type==='video'?'<video controls preload="none" '+(item.poster?'poster="'+esc(item.poster)+'"':'')+' src="'+esc(src)+'"></video>':type==='embed'?'<iframe loading="lazy" src="'+esc(src)+'" allow="fullscreen; picture-in-picture" sandbox="allow-scripts allow-same-origin allow-presentation"></iframe>':'<img loading="lazy" src="'+esc(src)+'" alt="'+esc(item.title||'Portfolio image')+'">';
-  return '<div class="media-card">'+media+'<div class="media-caption">'+esc(item.title||type.toUpperCase())+'</div>'+(preview?'':'<div class="media-ops">'+(item.localUrl?'<span class="status green">СОХРАНЕНО</span>':type==='embed'?'<button class="btn" onclick="openMediaExternal(\''+id+'\')">Открыть видео</button>':'<button class="btn" onclick="downloadPortfolioMedia(\''+recordId+'\',\''+id+'\')">'+icon('download',10)+'На телефон</button>')+'</div>')+'</div>';
+  return '<div class="media-card">'+media+'<div class="media-caption">'+esc(item.title||type.toUpperCase())+'</div>'+(preview?'':'<div class="media-ops">'+(item.localUrl?'<span class="status green">СОХРАНЕНО</span>':item.downloading?'<span class="status gold">ЗАГРУЖАЕТСЯ</span>':type==='embed'?'<button class="btn" onclick="openMediaExternal(\''+recordId+'\',\''+id+'\')">Открыть видео</button>':'<button class="btn" onclick="downloadPortfolioMedia(\''+recordId+'\',\''+id+'\')">'+icon('download',10)+'На телефон</button>')+'</div>')+'</div>';
  }).join('')+'</div>';
 }
 function saveImportedPortfolio(){
@@ -595,8 +595,8 @@ function openExternalPortfolio(){
  if(url&&native)CinemNative.openExternalUrl(url);
  else if(url)window.open(url,'_blank','noopener');
 }
-function openMediaExternal(mediaId){
- const media=(portfolioImportState.result?.media||[]).find(x=>x.id===mediaId);
+function openMediaExternal(recordId,mediaId){
+ const record=get(recordId),media=(record?.data?.media||[]).find(x=>x.id===mediaId);
  if(media?.url&&native)CinemNative.openExternalUrl(media.url);
 }
 function downloadPortfolioMedia(recordId,mediaId){
