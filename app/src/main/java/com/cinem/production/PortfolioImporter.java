@@ -192,7 +192,7 @@ public final class PortfolioImporter {
         appendSocialValues(socialLinks, sameAs, page.url);
         JSONArray portfolioItems = extractPortfolioItems(html, page.url);
         String avatar = person == null ? "" : valueOf(person.opt("image"));
-        if (avatar.isEmpty()) avatar = first(meta, "profile:image", "twitter:image", "image", "og:image");
+        if (avatar.isEmpty()) avatar = profileImageFromHtml(html, page.url, meta);
         JSONArray media = new JSONArray();
         Set<String> used = new HashSet<>();
         addMedia(media, used, "image", avatar, "", "Обложка / фото профиля", page.url);
@@ -337,13 +337,33 @@ public final class PortfolioImporter {
             host.equals("telegram.me") || host.endsWith(".telegram.me");
     }
 
+    private static String profileImageFromHtml(String html, URL base, JSONObject meta) {
+        String explicit = first(meta, "profile:image", "twitter:image", "image");
+        if (!explicit.isEmpty()) return resolve(base.toString(), explicit);
+        Matcher tags = Pattern.compile("(?is)<img\\b[^>]*>").matcher(html);
+        while (tags.find()) {
+            JSONObject attrs = attributes(tags.group());
+            String marker = (attrs.optString("class") + " " + attrs.optString("id") + " " +
+                attrs.optString("alt") + " " + attrs.optString("data-testid")).toLowerCase(Locale.ROOT);
+            if (marker.contains("avatar") || marker.contains("profile-photo") ||
+                marker.contains("profile_image") || marker.contains("user-image") ||
+                marker.contains("user-avatar")) {
+                String src = first(attrs, "src", "data-src", "data-lazy-src", "data-original");
+                if (src.isEmpty()) src = firstSrcset(first(attrs, "srcset", "data-srcset"));
+                String resolved = resolve(base.toString(), src);
+                if (!resolved.isEmpty()) return resolved;
+            }
+        }
+        return first(meta, "og:image");
+    }
+
     private static String inferRole(String description, String title, String keywords, JSONArray skills) {
         String source = ((description == null ? "" : description) + " " + (title == null ? "" : title) +
             " " + (keywords == null ? "" : keywords) + " " + (skills == null ? "" : skills.toString())).toLowerCase(Locale.ROOT);
         StringBuilder role = new StringBuilder();
         String[][] groups = {
             {"filmmaker|film maker|videographer|video production|cinematograph|director of photography|\\bdp\\b", "Filmmaker"},
-            {"motion design|motion designer|motion graphics|after effects", "Motion Designer"},
+            {"motion design|motion.{0,12}designer|motion graphics|after effects", "Motion Designer"},
             {"stage design|stage designer|scenograph", "Stage Designer"},
             {"environment artist|environment design|level artist", "Environment Artist"},
             {"3d artist|3d modeling|3d model|blender|maya|cinema 4d", "3D Artist"},
