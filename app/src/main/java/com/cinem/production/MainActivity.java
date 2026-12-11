@@ -24,6 +24,7 @@ public class MainActivity extends Activity {
     private WebView webView;
     private LocalDatabase database;
     private volatile String pendingSharedUrl;
+    private volatile boolean pageReady = false;
 
     private class CinemBridge {
         @JavascriptInterface public String getAll() { return database.all().toString(); }
@@ -94,6 +95,7 @@ public class MainActivity extends Activity {
         webView.setWebViewClient(new WebViewClient() {
             @Override public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
+                pageReady = true;
                 deliverSharedUrl();
             }
         });
@@ -121,7 +123,7 @@ public class MainActivity extends Activity {
 
     private void deliverSharedUrl() {
         final String url = pendingSharedUrl;
-        if (url == null || webView == null) return;
+        if (url == null || webView == null || !pageReady) return;
         pendingSharedUrl = null;
         String script = "if(window.CINEM_IMPORT_SHARED_URL){window.CINEM_IMPORT_SHARED_URL(" +
             JSONObject.quote(url) + ");}else{window.CINEM_PENDING_SHARED_URL=" +
