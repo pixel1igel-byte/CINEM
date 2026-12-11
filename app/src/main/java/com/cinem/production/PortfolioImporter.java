@@ -187,8 +187,8 @@ public final class PortfolioImporter {
         appendKeywords(skills, first(meta, "keywords"));
         String canonical = canonicalUrl(html, page.url.toString());
         JSONArray socialLinks = extractSocialLinks(html, page.url);
-        appendValues(socialLinks, person == null ? null : person.opt("sameAs"));
-        appendValues(socialLinks, sameAs);
+        appendSocialValues(socialLinks, person == null ? null : person.opt("sameAs"), page.url);
+        appendSocialValues(socialLinks, sameAs, page.url);
         JSONArray portfolioItems = extractPortfolioItems(html, page.url);
         String avatar = first(meta, "og:image", "twitter:image", "image");
         JSONArray media = new JSONArray();
@@ -274,6 +274,37 @@ public final class PortfolioImporter {
     private static String firstLink(String html, String prefix) {
         Matcher m = Pattern.compile("(?is)<a\\b[^>]*href\\s*=\\s*['\\\"](" + Pattern.quote(prefix) + "[^'\\\"]+)['\\\"][^>]*>").matcher(html);
         return m.find() ? clean(m.group(1).substring(prefix.length())) : "";
+    }
+
+    private static void appendSocialValues(JSONArray out, Object value, URL base) {
+        if (value instanceof JSONArray) {
+            JSONArray a=(JSONArray)value;
+            for(int i=0;i<a.length() && out.length()<20;i++) appendSocialValues(out,a.opt(i),base);
+            return;
+        }
+        String raw=valueOf(value).trim();
+        if(raw.isEmpty()) return;
+        String resolved=resolve(base.toString(),raw);
+        try {
+            String host=new URL(resolved).getHost().toLowerCase(Locale.ROOT);
+            String baseHost=base.getHost().toLowerCase(Locale.ROOT);
+            if(host.isEmpty() || host.equals(baseHost) || host.endsWith("." + baseHost)) return;
+            boolean social=host.equals("facebook.com") || host.endsWith(".facebook.com") ||
+                host.equals("instagram.com") || host.endsWith(".instagram.com") ||
+                host.equals("youtube.com") || host.endsWith(".youtube.com") || host.equals("youtu.be") ||
+                host.equals("vimeo.com") || host.endsWith(".vimeo.com") ||
+                host.equals("tiktok.com") || host.endsWith(".tiktok.com") ||
+                host.equals("x.com") || host.endsWith(".x.com") ||
+                host.equals("twitter.com") || host.endsWith(".twitter.com") ||
+                host.equals("behance.net") || host.endsWith(".behance.net") ||
+                host.equals("dribbble.com") || host.endsWith(".dribbble.com") ||
+                host.equals("linkedin.com") || host.endsWith(".linkedin.com") ||
+                host.equals("github.com") || host.endsWith(".github.com") ||
+                host.equals("threads.net") || host.endsWith(".threads.net");
+            if(!social) return;
+            for(int i=0;i<out.length();i++) if(resolved.equalsIgnoreCase(out.optString(i))) return;
+            if(out.length()<20) out.put(resolved);
+        } catch(Exception ignored) {}
     }
 
     private static JSONArray extractSocialLinks(String html, URL base) {
