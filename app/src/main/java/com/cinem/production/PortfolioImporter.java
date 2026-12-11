@@ -1,0 +1,465 @@
+package com.cinem.production;
+
+import android.content.Context;
+import android.net.Uri;
+import android.text.Html;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.InetAddress;
+import java.net.URI;
+import java.net.URL;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
+import java.util.HashSet;
+import java.util.Locale;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+public final class PortfolioImporter {
+    private static final int CONNECT_TIMEOUT_MS = 10000;
+    private static final int READ_TIMEOUT_MS = 12000;
+    private static final int MAX_HTML_BYTES = 2 * 1024 * 1024;
+
+    private PortfolioImporter() {}
+
+    public static JSONObject importProfile(String inputUrl) {
+        try {
+            URL url = validatePublicUrl(inputUrl);
+            String host = url.getHost().toLowerCase(Locale.ROOT);
+            String platform = platformFor(host);
+
+            // These platforms prohibit, or tightly limit, automated profile scraping.
+            // We save the supplied URL and explain the permitted import route instead.
+            if ("upwork".equals(platform)) {
+                return restricted(platform, inputUrl,
+                    "Upwork запрещает неразрешённый автоматический сбор профилей и портфолио. Нужен одобренный API-доступ; обычный HTML-импорт отключён.");
+            }
+            if ("fiverr".equals(platform)) {
+                return restricted(platform, inputUrl,
+                    "Fiverr запрещает crawlers, scrapers и автоматизированное извлечение данных. Сохрани ссылку и добавь материалы вручную либо используй разрешённый экспорт.");
+            }
+            if ("freelancer".equals(platform)) {
+                return restricted(platform, inputUrl,
+                    "Freelancer.com запрещает автоматизированный сбор без письменного разрешения. Ссылка сохранена, автоматический запрос не выполнялся.");
+            }
+            if ("dribbble".equals(platform)) {
+                return restricted(platform, inputUrl,
+                    "Dribbble разрешает использовать данные только через API; для профилей и портфолио требуется подходящее разрешение участника/OAuth. HTML-скрейпинг отключён.");
+            }
+
+            Page page = fetchPage(url);
+            return parsePage(page, platform);
+        } catch (Exception e) {
+            JSONObject out = new JSONObject();
+            try {
+                out.put("ok", false);
+                out.put("code", "fetch_error");
+                out.put("message", safeMessage(e));
+                out.put("media", new JSONArray());
+            } catch (Exception ignored) {}
+            return out;
+        }
+    }
+
+    private static JSONObject restricted(String platform, String url, String message) throws Exception {
+        JSONObject out = new JSONObject();
+        out.put("ok", false);
+        out.put("code", "platform_restricted");
+        out.put("platform", platform);
+        out.put("url", url);
+        out.put("message", message);
+        out.put("media", new JSONArray());
+        return out;
+    }
+
+    private static Page fetchPage(URL first) throws Exception {
+        URL current = first;
+        HttpURLConnection connection = null;
+        for (int attempt = 0; attempt < 5; attempt++) {
+            validatePublicUrl(current.toString());
+            connection = (HttpURLConnection) current.openConnection();
+            connection.setInstanceFollowRedirects(false);
+            connection.setConnectTimeout(CONNECT_TIMEOUT_MS);
+            connection.setReadTimeout(READ_TIMEOUT_MS);
+            connection.setRequestProperty("User-Agent", "CINEM-PortfolioImporter/1.0 (on-device; user initiated)");
+            connection.setRequestProperty("Accept", "text/html,application/xhtml+xml;q=0.9,*/*;q=0.5");
+            connection.setRequestProperty("Accept-Language", "en-US,en;q=0.8,ru;q=0.6");
+            connection.setRequestProperty("Cache-Control", "no-cache");
+            int status = connection.getResponseCode();
+            if (status >= 300 && status < 400) {
+                String location = connection.getHeaderField("Location");
+                connection.disconnect();
+                if (location == null || attempt == 4) throw new Exception("Сайт перенаправляет запрос слишком много раз.");
+                current = new URL(current, location);
+                continue;
+            }
+            if (status < 200 || status >= 300) {
+                connection.disconnect();
+                throw new Exception("Сайт вернул HTTP " + status + ". Возможно, нужна авторизация или доступ ограничен.");
+            }
+            String type = connection.getContentType();
+            if (type != null && !(type.toLowerCase(Locale.ROOT).contains("text/html") ||
+                    type.toLowerCase(Locale.ROOT).contains("application/xhtml+xml"))) {
+                connection.disconnect();
+                throw new Exception("По ссылке находится не HTML-страница профиля.");
+            }
+            int length = connection.getContentLength();
+            if (length > MAX_HTML_BYTES) {
+                connection.disconnect();
+                throw new Exception("Страница слишком большая для безопасного импорта.");
+            }
+            try (InputStream input = connection.getInputStream();
+                 ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+                byte[] buffer = new byte[8192];
+                int read;
+                while ((read = input.read(buffer)) != -1) {
+                    if (output.size() + read > MAX_HTML_BYTES) throw new Exception("Страница превышает лимит 2 МБ.");
+                    output.write(buffer, 0, read);
+                }
+                return new Page(current, new String(output.toByteArray(), StandardCharsets.UTF_8));
+            } finally {
+                connection.disconnect();
+            }
+        }
+        throw new Exception("Не удалось открыть страницу.");
+    }
+
+    private static JSONObject parsePage(Page page, String platform) throws Exception {
+        String html = page.html;
+        JSONObject meta = new JSONObject();
+        Pattern metaPattern = Pattern.compile("(?is)<meta\\b[^>]*>");
+        Matcher metaMatcher = metaPattern.matcher(html);
+        while (metaMatcher.find()) {
+            JSONObject attrs = attributes(metaMatcher.group());
+            String key = first(attrs, "property", "name", "itemprop");
+            String value = first(attrs, "content");
+            if (!key.isEmpty() && !value.isEmpty()) meta.put(key.toLowerCase(Locale.ROOT), clean(value));
+        }
+
+        JSONObject person = null;
+        JSONArray sameAs = new JSONArray();
+        JSONArray skills = new JSONArray();
+        Matcher jsonLd = Pattern.compile("(?is)<script\\b[^>]*type\\s*=\\s*['\\\"]application/ld\\+json['\\\"][^>]*>(.*?)</script>").matcher(html);
+        while (jsonLd.find()) {
+            String raw = clean(jsonLd.group(1));
+            try {
+                Object node = new org.json.JSONTokener(raw).nextValue();
+                JSONObject found = findPerson(node);
+                if (person == null && found != null) person = found;
+            } catch (Exception ignored) {}
+        }
+
+        String title = first(meta, "og:title", "twitter:title", "title");
+        if (title.isEmpty()) title = tagText(html, "title");
+        String description = first(meta, "og:description", "description", "twitter:description");
+        String name = first(meta, "profile:first_name");
+        String lastName = first(meta, "profile:last_name");
+        if (!lastName.isEmpty()) name = (name + " " + lastName).trim();
+        if (person != null) {
+            if (name.isEmpty()) name = valueOf(person.opt("name"));
+            if (description.isEmpty()) description = valueOf(person.opt("description"));
+        }
+        if (name.isEmpty()) name = title;
+
+        String role = "";
+        if (person != null) {
+            role = valueOf(person.opt("jobTitle"));
+            appendValues(skills, person.opt("knowsAbout"));
+            appendValues(sameAs, person.opt("sameAs"));
+        }
+        appendValues(skills, first(meta, "keywords"));
+        String canonical = canonicalUrl(html, page.url.toString());
+        String avatar = first(meta, "og:image", "twitter:image", "image");
+        JSONArray media = new JSONArray();
+        Set<String> used = new HashSet<>();
+        addMedia(media, used, "image", avatar, "", "Обложка / фото профиля", page.url);
+        if (person != null) addMediaValue(media, used, "image", person.opt("image"), "Фото профиля", page.url);
+        addMedia(media, used, "video", first(meta, "og:video:secure_url", "og:video", "twitter:player"), "", "Видео портфолио", page.url);
+
+        // Only inspect media references on the exact user-provided page; no crawling of linked pages.
+        Matcher mediaTag = Pattern.compile("(?is)<(img|video|source|iframe)\\b[^>]*>").matcher(html);
+        while (mediaTag.find() && media.length() < 30) {
+            String tag = mediaTag.group();
+            String kind = mediaTag.group(1).toLowerCase(Locale.ROOT);
+            JSONObject attrs = attributes(tag);
+            String src = first(attrs, "src", "data-src", "data-lazy-src", "data-original");
+            String titleAttr = first(attrs, "alt", "title");
+            if ("img".equals(kind)) {
+                if (src.isEmpty()) src = firstSrcset(attrs.optString("srcset"));
+                addMedia(media, used, "image", src, "", titleAttr, page.url);
+            } else if ("video".equals(kind)) {
+                String poster = first(attrs, "poster");
+                addMedia(media, used, "video", src, poster, titleAttr, page.url);
+                addMedia(media, used, "image", poster, "", titleAttr, page.url);
+            } else if ("source".equals(kind)) {
+                String type = attrs.optString("type").toLowerCase(Locale.ROOT);
+                addMedia(media, used, type.startsWith("video/") ? "video" : "image", src, "", titleAttr, page.url);
+            } else if ("iframe".equals(kind) && isVideoEmbed(src)) {
+                addMedia(media, used, "embed", src, "", titleAttr, page.url);
+            }
+        }
+
+        JSONObject result = new JSONObject();
+        result.put("ok", true);
+        result.put("code", "imported");
+        result.put("platform", platform);
+        result.put("url", canonical);
+        result.put("title", clean(title));
+        result.put("name", clean(name));
+        result.put("role", clean(role));
+        result.put("description", clean(description));
+        result.put("skills", skills);
+        result.put("sameAs", sameAs);
+        result.put("media", media);
+        result.put("mediaCount", media.length());
+        result.put("pageTitle", clean(tagText(html, "title")));
+        result.put("notice", media.length() == 0
+            ? "Сайт отдал только текстовые метаданные. Страница может загружать портфолио динамически."
+            : "Найдены публичные превью и ссылки на медиа. Проверь их перед сохранением.");
+        return result;
+    }
+
+    private static JSONObject findPerson(Object node) {
+        try {
+            if (node instanceof JSONObject) {
+                JSONObject object = (JSONObject) node;
+                String type = valueOf(object.opt("@type")).toLowerCase(Locale.ROOT);
+                if (type.contains("person") || type.contains("profilepage")) {
+                    if (type.contains("person")) return object;
+                    JSONObject main = object.optJSONObject("mainEntity");
+                    if (main != null) return main;
+                }
+                java.util.Iterator<String> keys = object.keys();
+                while (keys.hasNext()) {
+                    JSONObject found = findPerson(object.opt(keys.next()));
+                    if (found != null) return found;
+                }
+            } else if (node instanceof JSONArray) {
+                JSONArray array = (JSONArray) node;
+                for (int i = 0; i < array.length(); i++) {
+                    JSONObject found = findPerson(array.opt(i));
+                    if (found != null) return found;
+                }
+            }
+        } catch (Exception ignored) {}
+        return null;
+    }
+
+    private static JSONObject attributes(String tag) {
+        JSONObject out = new JSONObject();
+        Matcher matcher = Pattern.compile("([a-zA-Z_:][-a-zA-Z0-9_:.]*)\\s*=\\s*(?:\\"([^\\"]*)\\"|'([^']*)'|([^\\s>]+))").matcher(tag);
+        while (matcher.find()) {
+            String value = matcher.group(2) != null ? matcher.group(2) :
+                (matcher.group(3) != null ? matcher.group(3) : matcher.group(4));
+            try { out.put(matcher.group(1).toLowerCase(Locale.ROOT), value); } catch (Exception ignored) {}
+        }
+        return out;
+    }
+
+    private static String tagText(String html, String tag) {
+        Matcher m = Pattern.compile("(?is)<" + tag + "\\b[^>]*>(.*?)</" + tag + ">").matcher(html);
+        return m.find() ? clean(m.group(1).replaceAll("(?is)<[^>]+>", " ")) : "";
+    }
+
+    private static String canonicalUrl(String html, String fallback) {
+        Matcher m = Pattern.compile("(?is)<link\\b[^>]*>").matcher(html);
+        while (m.find()) {
+            JSONObject attrs = attributes(m.group());
+            if ("canonical".equalsIgnoreCase(attrs.optString("rel"))) {
+                String href = attrs.optString("href");
+                if (!href.isEmpty()) return resolve(fallback, href);
+            }
+        }
+        return fallback;
+    }
+
+    private static void addMediaValue(JSONArray media, Set<String> used, String kind, Object value, String title, URL base) {
+        if (value instanceof JSONArray) {
+            JSONArray array = (JSONArray) value;
+            for (int i = 0; i < array.length() && media.length() < 30; i++) addMediaValue(media, used, kind, array.opt(i), title, base);
+        } else if (value instanceof JSONObject) {
+            JSONObject obj = (JSONObject) value;
+            String url = first(obj, "url", "contentUrl", "thumbnailUrl", "@id");
+            addMedia(media, used, kind, url, "", title, base);
+        } else {
+            addMedia(media, used, kind, valueOf(value), "", title, base);
+        }
+    }
+
+    private static void appendValues(JSONArray out, Object value) {
+        if (value == null) return;
+        if (value instanceof JSONArray) {
+            JSONArray array = (JSONArray) value;
+            for (int i = 0; i < array.length() && out.length() < 30; i++) appendValues(out, array.opt(i));
+        } else {
+            String s = valueOf(value);
+            if (!s.isEmpty() && !contains(out, s)) out.put(s);
+        }
+    }
+
+    private static void addMedia(JSONArray media, Set<String> used, String kind, String rawUrl, String poster, String title, URL base) {
+        if (rawUrl == null || rawUrl.trim().isEmpty() || media.length() >= 30) return;
+        String resolved = resolve(base.toString(), rawUrl.trim());
+        if (resolved.isEmpty() || resolved.startsWith("data:") || resolved.endsWith(".svg")) return;
+        if (!(resolved.startsWith("https://") || resolved.startsWith("http://"))) return;
+        if (!used.add(resolved)) return;
+        try {
+            JSONObject item = new JSONObject();
+            item.put("id", Integer.toHexString(resolved.hashCode()));
+            item.put("type", kind);
+            item.put("url", resolved);
+            if (poster != null && !poster.isEmpty()) item.put("poster", resolve(base.toString(), poster));
+            if (title != null && !title.isEmpty()) item.put("title", clean(title));
+            media.put(item);
+        } catch (Exception ignored) {}
+    }
+
+    private static boolean contains(JSONArray array, String value) {
+        for (int i=0;i<array.length();i++) if (value.equals(array.optString(i))) return true;
+        return false;
+    }
+
+    private static String firstSrcset(String srcset) {
+        if (srcset == null || srcset.trim().isEmpty()) return "";
+        String first = srcset.split(",")[0].trim();
+        return first.split("\\s+")[0];
+    }
+
+    private static boolean isVideoEmbed(String src) {
+        String s = src == null ? "" : src.toLowerCase(Locale.ROOT);
+        return s.contains("youtube.com/embed") || s.contains("youtu.be/") ||
+               s.contains("player.vimeo.com/video") || s.contains("vimeo.com/");
+    }
+
+    private static String first(JSONObject object, String... keys) {
+        for (String key : keys) {
+            String value = object.optString(key, "");
+            if (!value.trim().isEmpty() && !"null".equals(value)) return value;
+        }
+        return "";
+    }
+
+    private static String valueOf(Object value) {
+        if (value == null || value == JSONObject.NULL) return "";
+        if (value instanceof JSONObject) return first((JSONObject)value, "name", "url", "contentUrl", "@id");
+        if (value instanceof JSONArray) {
+            JSONArray a=(JSONArray)value; StringBuilder b=new StringBuilder();
+            for(int i=0;i<a.length();i++){String v=valueOf(a.opt(i));if(!v.isEmpty()){if(b.length()>0)b.append(", ");b.append(v);}}
+            return b.toString();
+        }
+        return clean(String.valueOf(value));
+    }
+
+    private static String clean(String value) {
+        if (value == null) return "";
+        String decoded = Html.fromHtml(value, Html.FROM_HTML_MODE_LEGACY).toString();
+        return decoded.replaceAll("\\s+", " ").trim();
+    }
+
+    private static String resolve(String base, String candidate) {
+        try {
+            String decoded = candidate.replace("&amp;", "&").trim();
+            return new URL(new URL(base), decoded).toString();
+        } catch (Exception e) { return ""; }
+    }
+
+    private static String platformFor(String host) {
+        if (host.equals("upwork.com") || host.endsWith(".upwork.com")) return "upwork";
+        if (host.equals("fiverr.com") || host.endsWith(".fiverr.com")) return "fiverr";
+        if (host.equals("freelancer.com") || host.endsWith(".freelancer.com")) return "freelancer";
+        if (host.equals("dribbble.com") || host.endsWith(".dribbble.com")) return "dribbble";
+        if (host.equals("behance.net") || host.endsWith(".behance.net")) return "behance";
+        return "website";
+    }
+
+    public static URL validatePublicUrl(String raw) throws Exception {
+        if (raw == null || raw.length() > 2048) throw new Exception("Ссылка пустая или слишком длинная.");
+        URL url = new URL(raw.trim());
+        String protocol = url.getProtocol().toLowerCase(Locale.ROOT);
+        if (!protocol.equals("http") && !protocol.equals("https")) throw new Exception("Поддерживаются только http и https ссылки.");
+        if (url.getUserInfo() != null) throw new Exception("Ссылка не должна содержать логин или пароль.");
+        if (url.getPort() != -1 && url.getPort() != 80 && url.getPort() != 443) throw new Exception("Нестандартные порты не поддерживаются.");
+        String host = url.getHost().toLowerCase(Locale.ROOT);
+        if (host.isEmpty() || host.equals("localhost") || host.endsWith(".local") || host.endsWith(".internal")) {
+            throw new Exception("Можно импортировать только публичные сайты.");
+        }
+        InetAddress[] addresses = InetAddress.getAllByName(host);
+        for (InetAddress address : addresses) {
+            if (address.isAnyLocalAddress() || address.isLoopbackAddress() || address.isLinkLocalAddress() ||
+                address.isSiteLocalAddress() || address.isMulticastAddress()) {
+                throw new Exception("Локальные и частные адреса не разрешены.");
+            }
+        }
+        return url;
+    }
+
+    public static JSONObject saveMedia(Context context, String rawUrl) throws Exception {
+        URL url = validatePublicUrl(rawUrl);
+        HttpURLConnection connection = null;
+        for (int attempt=0;attempt<5;attempt++) {
+            validatePublicUrl(url.toString());
+            connection = (HttpURLConnection)url.openConnection();
+            connection.setInstanceFollowRedirects(false);
+            connection.setConnectTimeout(CONNECT_TIMEOUT_MS);
+            connection.setReadTimeout(READ_TIMEOUT_MS);
+            connection.setRequestProperty("User-Agent","CINEM-PortfolioImporter/1.0");
+            int code=connection.getResponseCode();
+            if(code>=300&&code<400){
+                String location=connection.getHeaderField("Location");connection.disconnect();
+                if(location==null)throw new Exception("Некорректное перенаправление.");
+                url=new URL(url,location);continue;
+            }
+            if(code<200||code>=300){connection.disconnect();throw new Exception("Сервер медиа вернул HTTP "+code);}
+            String mime=connection.getContentType();mime=mime==null?"":mime.toLowerCase(Locale.ROOT);
+            if(!mime.startsWith("image/")&&!mime.startsWith("video/")){
+                connection.disconnect();throw new Exception("Ссылка не ведёт напрямую к изображению или видео.");
+            }
+            long limit=mime.startsWith("video/")?120L*1024*1024:30L*1024*1024;
+            int length=connection.getContentLength();
+            if(length>limit){connection.disconnect();throw new Exception("Файл слишком большой для импорта на телефон.");}
+            String ext=extensionFor(mime);
+            File dir=new File(context.getFilesDir(),"portfolio_media");
+            if(!dir.exists()&&!dir.mkdirs())throw new Exception("Не удалось создать папку портфолио.");
+            File file=File.createTempFile("cinem_media_",ext,dir);
+            long count=0;
+            try(InputStream in=connection.getInputStream();FileOutputStream out=new FileOutputStream(file)){
+                byte[] buffer=new byte[16384];int read;
+                while((read=in.read(buffer))!=-1){count+=read;if(count>limit){file.delete();throw new Exception("Файл превышает лимит размера.");}out.write(buffer,0,read);}
+            }catch(Exception e){file.delete();throw e;}
+            finally{connection.disconnect();}
+            JSONObject result=new JSONObject();result.put("ok",true);result.put("localUrl",Uri.fromFile(file).toString());
+            result.put("fileName",file.getName());result.put("bytes",count);result.put("mimeType",mime);return result;
+        }
+        throw new Exception("Слишком много перенаправлений.");
+    }
+
+    private static String extensionFor(String mime) {
+        if(mime.contains("jpeg"))return ".jpg";
+        if(mime.contains("png"))return ".png";
+        if(mime.contains("webp"))return ".webp";
+        if(mime.contains("gif"))return ".gif";
+        if(mime.contains("avif"))return ".avif";
+        if(mime.contains("quicktime"))return ".mov";
+        if(mime.contains("webm"))return ".webm";
+        if(mime.contains("mpeg"))return ".mpg";
+        return mime.startsWith("video/")?".mp4":".jpg";
+    }
+
+    private static String safeMessage(Exception e) {
+        String s=e.getMessage();
+        return s==null||s.trim().isEmpty()?"Не удалось прочитать страницу.":s;
+    }
+
+    private static final class Page {
+        final URL url; final String html;
+        Page(URL url,String html){this.url=url;this.html=html;}
+    }
+}
