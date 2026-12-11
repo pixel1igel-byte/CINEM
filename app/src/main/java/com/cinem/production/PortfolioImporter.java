@@ -54,6 +54,10 @@ public final class PortfolioImporter {
                 return restricted(platform, inputUrl,
                     "Dribbble разрешает использовать данные только через API; для профилей и портфолио требуется подходящее разрешение участника/OAuth. HTML-скрейпинг отключён.");
             }
+            if ("linkedin".equals(platform)) {
+                return restricted(platform, inputUrl,
+                    "LinkedIn запрещает автоматический сбор и копирование профилей. Сохрани ссылку и добавь сведения вручную либо используй разрешённый экспорт.");
+            }
 
             Page page = fetchPage(url);
             return parsePage(page, platform);
@@ -167,7 +171,7 @@ public final class PortfolioImporter {
             if (name.isEmpty()) name = valueOf(person.opt("name"));
             if (description.isEmpty()) description = valueOf(person.opt("description"));
         }
-        if (name.isEmpty()) name = title;
+        if (name.isEmpty()) name = tagText(html, "h1");\n        if (name.isEmpty()) name = title;
 
         String role = "";
         if (person != null) {
@@ -375,7 +379,7 @@ public final class PortfolioImporter {
         if (host.equals("upwork.com") || host.endsWith(".upwork.com")) return "upwork";
         if (host.equals("fiverr.com") || host.endsWith(".fiverr.com")) return "fiverr";
         if (host.equals("freelancer.com") || host.endsWith(".freelancer.com")) return "freelancer";
-        if (host.equals("dribbble.com") || host.endsWith(".dribbble.com")) return "dribbble";
+        if (host.equals("dribbble.com") || host.endsWith(".dribbble.com")) return "dribbble";\n        if (host.equals("linkedin.com") || host.endsWith(".linkedin.com")) return "linkedin";
         if (host.equals("behance.net") || host.endsWith(".behance.net")) return "behance";
         return "website";
     }
@@ -384,7 +388,7 @@ public final class PortfolioImporter {
         if (raw == null || raw.length() > 2048) throw new Exception("Ссылка пустая или слишком длинная.");
         URL url = new URL(raw.trim());
         String protocol = url.getProtocol().toLowerCase(Locale.ROOT);
-        if (!protocol.equals("http") && !protocol.equals("https")) throw new Exception("Поддерживаются только http и https ссылки.");
+        if (!protocol.equals("https")) throw new Exception("Для безопасного импорта поддерживаются только HTTPS-ссылки.");
         if (url.getUserInfo() != null) throw new Exception("Ссылка не должна содержать логин или пароль.");
         if (url.getPort() != -1 && url.getPort() != 80 && url.getPort() != 443) throw new Exception("Нестандартные порты не поддерживаются.");
         String host = url.getHost().toLowerCase(Locale.ROOT);
