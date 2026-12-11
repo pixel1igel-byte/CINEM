@@ -475,7 +475,7 @@ function recordRow(r){
  const isPerson=r.module==='talent'||r.module==='crew';
  const sub=[d.role,d.category,d.project,d.date?formatDate(d.date):'',d.due?'до '+formatDate(d.due):'',mediaCount?mediaCount+' работ в портфолио':''].filter(Boolean).join(' · ')||meta.title;
  const status=d.status||d.paid||'';
- return '<div class="record-row">'+(isPerson?personAvatar(d):'<span class="record-mark">'+icon(meta.icon)+'</span>')+'<div class="record-copy" onclick="showRecord(\\''+r.id+'\\')"><b>'+esc(title)+'</b><small>'+esc(sub)+'</small></div><div class="record-right">'+(status?'<span class="status '+statusColor(status)+'">'+esc(status)+'</span>':'')+'<button class="mini" onclick="editRecord(\\''+r.id+'\\')" title="Редактировать">'+icon('more')+'</button></div></div>';
+ return '<div class="record-row">'+(isPerson?personAvatar(d):'<span class="record-mark">'+icon(meta.icon)+'</span>')+'<div class="record-copy" onclick="showRecord(\''+r.id+'\')"><b>'+esc(title)+'</b><small>'+esc(sub)+'</small></div><div class="record-right">'+(status?'<span class="status '+statusColor(status)+'">'+esc(status)+'</span>':'')+'<button class="mini" onclick="editRecord(\''+r.id+'\')" title="Редактировать">'+icon('more')+'</button></div></div>';
 }
 function eventRows(items){
  return items.map(e=>'<div class="event-row"><div class="event-date">'+esc(formatDate(data(e,'date')))+'<br>'+esc(data(e,'time'))+'</div><span class="event-dot"></span><div class="event-info"><b>'+esc(data(e,'title'))+'</b><small>'+esc([data(e,'type'),data(e,'location'),data(e,'project')].filter(Boolean).join(' · '))+'</small></div></div>').join('');
