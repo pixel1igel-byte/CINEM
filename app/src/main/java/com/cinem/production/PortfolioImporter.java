@@ -58,6 +58,7 @@ public final class PortfolioImporter {
                 return restricted(platform, inputUrl,
                     "LinkedIn запрещает автоматический сбор и копирование профилей. Сохрани ссылку и добавь сведения вручную либо используй разрешённый экспорт.");
             }
+            if ("artstation".equals(platform)) return parseArtStationProfile(url);
 
             Page page = fetchPage(url);
             return parsePage(page, platform);
@@ -82,6 +83,176 @@ public final class PortfolioImporter {
         out.put("message", message);
         out.put("media", new JSONArray());
         return out;
+    }
+
+    private static JSONObject parseArtStationProfile(URL profileUrl) throws Exception {
+        String username = profileUrl.getHost().toLowerCase(Locale.ROOT).endsWith(".artstation.com") &&
+            !profileUrl.getHost().equalsIgnoreCase("www.artstation.com")
+            ? profileUrl.getHost().substring(0, profileUrl.getHost().indexOf(".artstation.com"))
+            : profileUrl.getPath().replaceAll("^/+", "").split("/")[0];
+        if (username.isEmpty() || username.equals("www") || username.equals("artwork") ||
+            username.equals("projects") || username.equals("search") || username.equals("users")) {
+            throw new Exception("Не удалось определить имя пользователя ArtStation из ссылки.");
+        }
+        String root = "https://www.artstation.com/users/" + username;
+        JSONObject profile = fetchJson(new URL(root + "/quick.json"), profileUrl.toString());
+        String name = first(profile, "full_name", "name", "username");
+        String role = first(profile, "headline", "job_title", "occupation");
+        String description = first(profile, "about", "bio", "description", "summary");
+        String avatar = first(profile, "large_avatar_url", "avatar_url", "medium_avatar_url", "small_avatar_url");
+        String cover = first(profile, "large_cover_url", "cover_url", "cover_image_url", "small_cover_url");
+        String website = first(profile, "website_url", "website");
+        JSONArray skills = new JSONArray();
+        appendValues(skills, profile.opt("skills"));
+        appendValues(skills, profile.opt("software"));
+        if (role.isEmpty()) role = inferRole(description, name, "", skills);
+
+        JSONArray social = new JSONArray();
+        Set<String> seenSocial = new HashSet<>();
+        collectArtStationSocial(profile, social, seenSocial);
+
+        JSONArray media = new JSONArray();
+        Set<String> used = new HashSet<>();
+        if (!cover.isEmpty()) addMedia(media, used, "image", cover, "", "Обложка профиля", profileUrl);
+        JSONArray works = new JSONArray();
+        String projectsUrl = root + "/projects.json?album_id=all&page=1";
+        JSONObject projects = fetchJson(new URL(projectsUrl), profileUrl.toString());
+        JSONArray data = projects.optJSONArray("data");
+        if (data == null) data = new JSONArray();
+        int projectLimit = Math.min(data.length(), 12);
+        for (int i = 0; i < projectLimit; i++) {
+            JSONObject project = data.optJSONObject(i);
+            if (project == null) continue;
+            String title = first(project, "title", "name");
+            String permalink = first(project, "permalink", "url");
+            String projectId = first(project, "hash_id", "id", "slug");
+            String projectCover = first(project, "cover_url", "large_image_url", "medium_image_url",
+                "small_image_url", "image_url", "cover_image_url");
+            JSONObject item = new JSONObject();
+            item.put("title", clean(title));
+            item.put("description", clean(first(project, "description", "excerpt")));
+            item.put("url", permalink);
+            if (!projectCover.isEmpty()) item.put("coverImage", resolve(profileUrl.toString(), projectCover));
+            works.put(item);
+            if (!projectCover.isEmpty()) addMedia(media, used, "image", projectCover, "", title, profileUrl);
+
+            if (!projectId.isEmpty() && media.length() < 28) {
+                try {
+                    JSONObject detail = fetchJson(new URL("https://www.artstation.com/projects/" + projectId + ".json"),
+                        permalink.isEmpty() ? profileUrl.toString() : permalink);
+                    JSONArray assets = detail.optJSONArray("assets");
+                    if (assets != null) {
+                        for (int a = 0; a < assets.length() && media.length() < 30; a++) {
+                            JSONObject asset = assets.optJSONObject(a);
+                            if (asset == null) continue;
+                            String imageUrl = first(asset, "image_url", "url", "content_url");
+                            if (!imageUrl.isEmpty()) addMedia(media, used, "image", imageUrl, "",
+                                first(asset, "title", "name").isEmpty() ? title : first(asset, "title", "name"), profileUrl);
+                        }
+                    }
+                    JSONObject projectUser = detail.optJSONObject("user");
+                    if (avatar.isEmpty() && projectUser != null)
+                        avatar = first(projectUser, "large_avatar_url", "medium_avatar_url", "avatar_url");
+                } catch (Exception ignored) {
+                    // A project may be unavailable or rate-limited; keep its public cover if present.
+                }
+            }
+        }
+
+        JSONObject result = new JSONObject();
+        result.put("ok", true);
+        result.put("code", "imported");
+        result.put("platform", "artstation");
+        result.put("url", profileUrl.toString());
+        result.put("title", name);
+        result.put("name", name);
+        result.put("role", role);
+        result.put("description", description);
+        result.put("website", website);
+        result.put("profileImage", avatar);
+        result.put("coverImage", cover);
+        result.put("skills", skills);
+        result.put("socialLinks", social);
+        result.put("portfolioItems", works);
+        result.put("media", media);
+        result.put("mediaCount", media.length());
+        result.put("notice", media.length() == 0
+            ? "ArtStation не вернул публичные изображения для этого профиля."
+            : "Профиль и публичные превью работ получены из данных ArtStation.");
+        return result;
+    }
+
+    private static JSONObject fetchJson(URL first, String referer) throws Exception {
+        URL current = first;
+        for (int attempt = 0; attempt < 5; attempt++) {
+            validatePublicUrl(current.toString());
+            HttpURLConnection connection = (HttpURLConnection) current.openConnection();
+            connection.setInstanceFollowRedirects(false);
+            connection.setConnectTimeout(CONNECT_TIMEOUT_MS);
+            connection.setReadTimeout(READ_TIMEOUT_MS);
+            connection.setRequestProperty("User-Agent",
+                "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36");
+            connection.setRequestProperty("Accept", "application/json, text/plain, */*");
+            connection.setRequestProperty("Accept-Language", "en-US,en;q=0.9");
+            connection.setRequestProperty("Referer", referer);
+            connection.setRequestProperty("Origin", "https://www.artstation.com");
+            int status = connection.getResponseCode();
+            if (status >= 300 && status < 400) {
+                String location = connection.getHeaderField("Location");
+                connection.disconnect();
+                if (location == null || attempt == 4) throw new Exception("ArtStation перенаправляет JSON-запрос слишком много раз.");
+                current = new URL(current, location);
+                continue;
+            }
+            if (status < 200 || status >= 300) {
+                connection.disconnect();
+                throw new Exception("ArtStation вернул HTTP " + status + " при получении данных профиля.");
+            }
+            int length = connection.getContentLength();
+            if (length > 4 * 1024 * 1024) {
+                connection.disconnect();
+                throw new Exception("Ответ ArtStation превышает лимит 4 МБ.");
+            }
+            try (InputStream input = connection.getInputStream();
+                 ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+                byte[] buffer = new byte[8192];
+                int read;
+                while ((read = input.read(buffer)) != -1) {
+                    if (output.size() + read > 4 * 1024 * 1024) throw new Exception("Ответ ArtStation слишком большой.");
+                    output.write(buffer, 0, read);
+                }
+                return new JSONObject(new String(output.toByteArray(), StandardCharsets.UTF_8));
+            } finally {
+                connection.disconnect();
+            }
+        }
+        throw new Exception("Не удалось получить JSON ArtStation.");
+    }
+
+    private static void collectArtStationSocial(Object node, JSONArray out, Set<String> seen) {
+        if (node == null || out.length() >= 12) return;
+        if (node instanceof JSONObject) {
+            JSONObject object = (JSONObject) node;
+            java.util.Iterator<String> keys = object.keys();
+            while (keys.hasNext() && out.length() < 12) {
+                String key = keys.next();
+                collectArtStationSocial(object.opt(key), out, seen);
+            }
+        } else if (node instanceof JSONArray) {
+            JSONArray array = (JSONArray) node;
+            for (int i = 0; i < array.length() && out.length() < 12; i++)
+                collectArtStationSocial(array.opt(i), out, seen);
+        } else if (node instanceof String) {
+            String raw = ((String) node).trim();
+            if (!raw.startsWith("http")) return;
+            try {
+                URL url = new URL(raw);
+                String host = url.getHost().toLowerCase(Locale.ROOT);
+                String path = url.getPath().toLowerCase(Locale.ROOT);
+                if (isSocialHost(host) && !path.contains("artstationhq") &&
+                    !path.contains("/artstation") && seen.add(url.toString())) out.put(url.toString());
+            } catch (Exception ignored) {}
+        }
     }
 
     private static Page fetchPage(URL first) throws Exception {
