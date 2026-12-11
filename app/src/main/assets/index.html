@@ -653,8 +653,9 @@ function openForm(module,key=null){
 function editRecord(key){const r=get(key);if(r)openForm(r.module,key)}
 function showRecord(key){
  const r=get(key);if(!r)return;const d=r.data||{},meta=MODULES[r.module]||{title:r.module};
- const fields=Object.entries(d).filter(x=>x[1]).map(([k,v])=>'<div class="detail-cell"><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join('');
- showModal('<div class="modal-head"><div><div class="page-eyebrow">'+meta.title.toUpperCase()+'</div><h2>'+esc(d.name||d.title||d.scene||'Запись')+'</h2><p>Сохранено локально на этом устройстве.</p></div><button class="close" onclick="closeModal()">'+icon('close')+'</button></div><div class="detail-grid">'+fields+'</div><div class="form-actions" style="justify-content:space-between"><button class="btn" style="color:var(--red)" onclick="confirmDelete(\''+key+'\')">'+icon('trash')+'Удалить</button><button class="btn primary" onclick="closeModal();editRecord(\''+key+'\')">'+icon('edit')+'Редактировать</button></div>');
+ const fields=Object.entries(d).filter(([k,v])=>v&&k!=='media'&&k!=='skills'&&k!=='sameAs').map(([k,v])=>'<div class="detail-cell"><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join('');
+ const mediaHtml=r.module==='talent'?'<div class="section-head" style="margin-top:14px"><h2>Материалы портфолио</h2><small>'+(d.media||[]).length+' ФАЙЛОВ</small></div>'+renderMediaGrid(d.media||[],key,false):'';
+ showModal('<div class="modal-head"><div><div class="page-eyebrow">'+meta.title.toUpperCase()+'</div><h2>'+esc(d.name||d.title||d.scene||'Запись')+'</h2><p>Сохранено локально на этом устройстве.</p></div><button class="close" onclick="closeModal()">'+icon('close')+'</button></div><div class="detail-grid">'+fields+'</div>'+mediaHtml+'<div class="form-actions" style="justify-content:space-between"><button class="btn" style="color:var(--red)" onclick="confirmDelete(\''+key+'\')">'+icon('trash')+'Удалить</button><button class="btn primary" onclick="closeModal();editRecord(\''+key+'\')">'+icon('edit')+'Редактировать</button></div>');
 }
 function confirmDelete(key){if(confirm('Удалить эту запись?')){removeRecord(key);closeModal();render()}}
 function showModal(content){document.getElementById('modalHost').innerHTML='<div class="modal-backdrop" onclick="if(event.target===this)closeModal()"><div class="modal">'+content+'</div></div>'}
