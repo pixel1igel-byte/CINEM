@@ -200,6 +200,29 @@ svg{display:block}
 .empty-start .mark svg{width:24px;height:24px}
 .empty-start h3{font:400 19px var(--serif);margin:0 0 6px}
 .empty-start p{font-size:8px;color:var(--muted);max-width:270px;line-height:1.6;margin:0 auto 14px}
+.portfolio-import{border:1px solid #49402f;background:linear-gradient(120deg,#1d1b16,#141310);padding:15px;margin:12px 0 20px}
+.portfolio-import h3{font:400 20px var(--serif);margin:7px 0 5px}
+.portfolio-import p{font-size:8px;line-height:1.6;color:var(--muted);margin:0 0 12px}
+.import-row{display:flex;gap:7px;align-items:center}
+.import-row input{min-width:0;flex:1;height:36px;border:1px solid var(--border2);background:#0d0d0c;color:var(--text);border-radius:3px;padding:0 10px;font-size:9px;outline:0}
+.import-row input:focus{border-color:var(--gold)}
+.import-state{margin-top:11px;font-size:9px;line-height:1.6;color:var(--muted)}
+.import-preview{border-top:1px solid var(--border2);margin-top:13px;padding-top:12px}
+.import-preview h4{font-size:12px;margin:0 0 4px;font-weight:650}
+.import-preview .role{font-size:9px;color:var(--gold2);margin-bottom:7px}
+.import-preview .desc{font-size:9px;line-height:1.6;color:var(--soft)}
+.import-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.media-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:11px 0}
+.media-card{min-width:0;border:1px solid var(--border);background:#0e0e0c;overflow:hidden}
+.media-card img,.media-card video{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#090909}
+.media-card iframe{width:100%;aspect-ratio:4/3;border:0;background:#090909}
+.media-card .media-caption{padding:7px;font-size:8px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.media-card .media-ops{display:flex;justify-content:space-between;align-items:center;padding:0 6px 6px;gap:5px}
+.media-card .media-ops button{font-size:7px;padding:5px 6px}
+.media-note{font-size:8px;color:var(--muted);line-height:1.5;margin:6px 0}
+.import-restricted{border:1px solid #76503d;background:#251914;padding:10px;color:#d9aa91;font-size:9px;line-height:1.6}
+@media(min-width:700px){.media-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
 .hidden{display:none!important}
 @media(min-width:700px){
  .grid-two{grid-template-columns:1.05fr .95fr;gap:28px}
@@ -263,7 +286,7 @@ const MODULES={
  locations:{title:'Локации',icon:'map-pin',group:'ON SET'},
  budget:{title:'Бюджет',icon:'wallet',group:'MANAGEMENT'},
  documents:{title:'Документы',icon:'folder',group:'MANAGEMENT'},
- talent:{title:'Специалисты',icon:'user-round',group:'MANAGEMENT'}
+ talent:{title:'Портфолио',icon:'user-round',group:'MANAGEMENT'}
 };
 const ICONS={
  logo:'<path d="M4 8.5 6 4h12l2 4.5M3 9h18v11H3z"/><path d="M7 4 5 9m7-5-2 5m7-5-2 5M8 13h8"/>',
@@ -306,6 +329,7 @@ const SCHEMAS={
  shots:[['scene','Сцена №','text',1],['slugline','Локация / время сцены','text'],['shot','Кадр / описание действия','textarea',1],['framing','План','select',['Общий','Средний','Крупный','Деталь','POV','Over shoulder']],['movement','Движение камеры','select',['Статика','Панорама','Тилт','Долли','Трек','Ручная камера','Кран / джиб']],['lens','Объектив','text'],['fps','FPS','number'],['project','Проект','project'],['status','Статус','select',['В плане','Снято','Нужен дубль']],['notes','Заметки режиссёра / оператора','textarea']]
 };
 let records=[],activeProjectId=localStorage.getItem('cinem_active_project')||null,channel='overview',taskFilter='all',mobileInContent=false,searchQuery='';
+let portfolioImportState={requestId:null,url:'',status:'idle',result:null};
 const native=!!(window.CinemNative&&CinemNative.platform()==='android-sqlite');
 const GROUPS=[
  {title:'НАЧАЛО',items:['overview','projects']},
@@ -433,7 +457,8 @@ function projectRow(p){
 function recordRow(r){
  const meta=MODULES[r.module]||{icon:'folder',title:r.module},d=r.data||{};
  const title=d.name||d.title||('Сцена '+(d.scene||''))||'Без названия';
- const sub=[d.role,d.category,d.project,d.date?formatDate(d.date):'',d.due?'до '+formatDate(d.due):''].filter(Boolean).join(' · ')||meta.title;
+ const mediaCount=Array.isArray(d.media)?d.media.length:0;
+ const sub=[d.role,d.category,d.project,d.date?formatDate(d.date):'',d.due?'до '+formatDate(d.due):'',mediaCount?mediaCount+' работ в портфолио':''].filter(Boolean).join(' · ')||meta.title;
  const status=d.status||d.paid||'';
  return '<div class="record-row"><span class="record-mark">'+icon(meta.icon)+'</span><div class="record-copy" onclick="showRecord(\''+r.id+'\')"><b>'+esc(title)+'</b><small>'+esc(sub)+'</small></div><div class="record-right">'+(status?'<span class="status '+statusColor(status)+'">'+esc(status)+'</span>':'')+'<button class="mini" onclick="editRecord(\''+r.id+'\')" title="Редактировать">'+icon('more')+'</button></div></div>';
 }
