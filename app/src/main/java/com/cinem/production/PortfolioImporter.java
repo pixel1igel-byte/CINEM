@@ -164,6 +164,10 @@ public final class PortfolioImporter {
         String title = first(meta, "og:title", "twitter:title", "title");
         if (title.isEmpty()) title = tagText(html, "title");
         String description = first(meta, "og:description", "description", "twitter:description");
+        String email = first(meta, "email", "profile:email");
+        String phone = first(meta, "telephone", "phone", "profile:phone_number");
+        String location = first(meta, "og:locality", "profile:location", "location");
+        String website = first(meta, "profile:website", "website", "og:url");
         String name = first(meta, "profile:first_name");
         String lastName = first(meta, "profile:last_name");
         if (!lastName.isEmpty()) name = (name + " " + lastName).trim();
@@ -180,8 +184,10 @@ public final class PortfolioImporter {
             appendValues(skills, person.opt("knowsAbout"));
             appendValues(sameAs, person.opt("sameAs"));
         }
-        appendValues(skills, first(meta, "keywords"));
+        appendKeywords(skills, first(meta, "keywords"));
         String canonical = canonicalUrl(html, page.url.toString());
+        JSONArray socialLinks = extractSocialLinks(html, page.url);
+        JSONArray portfolioItems = extractPortfolioItems(html, page.url);
         String avatar = first(meta, "og:image", "twitter:image", "image");
         JSONArray media = new JSONArray();
         Set<String> used = new HashSet<>();
@@ -190,7 +196,7 @@ public final class PortfolioImporter {
         addMedia(media, used, "video", first(meta, "og:video:secure_url", "og:video", "twitter:player"), "", "Видео портфолио", page.url);
 
         // Only inspect media references on the exact user-provided page; no crawling of linked pages.
-        Matcher mediaTag = Pattern.compile("(?is)<(img|video|source|iframe)\\b[^>]*>").matcher(html);
+        Matcher mediaTag = Pattern.compile("(?is)<(img|video|source|iframe|picture)\\b[^>]*>").matcher(html);
         while (mediaTag.find() && media.length() < 30) {
             String tag = mediaTag.group();
             String kind = mediaTag.group(1).toLowerCase(Locale.ROOT);
@@ -211,6 +217,26 @@ public final class PortfolioImporter {
                 addMedia(media, used, "embed", src, "", titleAttr, page.url);
             }
         }
+        // Public portfolio pages often expose project files as ordinary anchor links.
+        Matcher links = Pattern.compile("(?is)<a\\b[^>]*>").matcher(html);
+        while (links.find() && media.length() < 30) {
+            JSONObject attrs = attributes(links.group());
+            String href = first(attrs, "href", "data-href");
+            String label = first(attrs, "aria-label", "title");
+            if (label.isEmpty()) label = clean(links.group().replaceAll("(?is)<[^>]+>", " "));
+            String resolved = resolve(page.url.toString(), href);
+            String lower = resolved.toLowerCase(Locale.ROOT);
+            if (isDirectMediaUrl(lower)) {
+                String kind = isVideoUrl(lower) ? "video" : "image";
+                addMedia(media, used, kind, resolved, "", label, page.url);
+            }
+        }
+        // Add media discovered in structured portfolio work objects.
+        for (int i = 0; i < portfolioItems.length() && media.length() < 30; i++) {
+            JSONObject item = portfolioItems.optJSONObject(i);
+            if (item == null) continue;
+            addMedia(media, used, item.optString("type", "image"), item.optString("url"), item.optString("poster"), item.optString("title"), page.url);
+        }
 
         JSONObject result = new JSONObject();
         result.put("ok", true);
@@ -221,8 +247,14 @@ public final class PortfolioImporter {
         result.put("name", clean(name));
         result.put("role", clean(role));
         result.put("description", clean(description));
+        result.put("email", clean(email));
+        result.put("phone", clean(phone));
+        result.put("location", clean(location));
+        result.put("website", clean(website));
         result.put("skills", skills);
         result.put("sameAs", sameAs);
+        result.put("socialLinks", socialLinks);
+        result.put("portfolioItems", portfolioItems);
         result.put("media", media);
         result.put("mediaCount", media.length());
         result.put("pageTitle", clean(tagText(html, "title")));
@@ -230,6 +262,89 @@ public final class PortfolioImporter {
             ? "Сайт отдал только текстовые метаданные. Страница может загружать портфолио динамически."
             : "Найдены публичные превью и ссылки на медиа. Проверь их перед сохранением.");
         return result;
+    }
+
+    private static void appendKeywords(JSONArray out, String raw) {
+        if (raw == null || raw.trim().isEmpty()) return;
+        for (String part : raw.split("[,;|]")) appendValues(out, part.trim());
+    }
+
+    private static String firstLink(String html, String prefix) {
+        Matcher m = Pattern.compile("(?is)<a\\b[^>]*href\\s*=\\s*['\\\"](" + Pattern.quote(prefix) + "[^'\\\"]+)['\\\"][^>]*>").matcher(html);
+        return m.find() ? clean(m.group(1).substring(prefix.length())) : "";
+    }
+
+    private static JSONArray extractSocialLinks(String html, URL base) {
+        JSONArray out = new JSONArray();
+        Set<String> seen = new HashSet<>();
+        Matcher m = Pattern.compile("(?is)<a\\b[^>]*>").matcher(html);
+        while (m.find() && out.length() < 20) {
+            String href = attributes(m.group()).optString("href");
+            String resolved = resolve(base.toString(), href);
+            String host;
+            try { host = new URL(resolved).getHost().toLowerCase(Locale.ROOT); } catch (Exception e) { continue; }
+            if (host.isEmpty() || host.equals(base.getHost().toLowerCase(Locale.ROOT))) continue;
+            if (host.contains("facebook.com") || host.contains("instagram.com") ||
+                host.contains("youtube.com") || host.equals("youtu.be") ||
+                host.contains("vimeo.com") || host.contains("tiktok.com") ||
+                host.contains("x.com") || host.contains("twitter.com") ||
+                host.contains("behance.net") || host.contains("dribbble.com") ||
+                host.contains("artstation.com") || host.contains("linkedin.com") ||
+                host.contains("github.com") || host.contains("threads.net")) {
+                if (seen.add(resolved)) out.put(resolved);
+            }
+        }
+        return out;
+    }
+
+    private static JSONArray extractPortfolioItems(String html, URL base) {
+        JSONArray out = new JSONArray();
+        Matcher scripts = Pattern.compile("(?is)<script\\b[^>]*type\\s*=\\s*['\\\"]application/ld\\+json['\\\"][^>]*>(.*?)</script>").matcher(html);
+        while (scripts.find() && out.length() < 30) {
+            try {
+                Object root = new org.json.JSONTokener(clean(scripts.group(1))).nextValue();
+                collectPortfolioItems(root, out, base);
+            } catch (Exception ignored) {}
+        }
+        return out;
+    }
+
+    private static void collectPortfolioItems(Object node, JSONArray out, URL base) {
+        if (out.length() >= 30 || node == null) return;
+        if (node instanceof JSONArray) {
+            JSONArray a = (JSONArray) node;
+            for (int i=0;i<a.length() && out.length()<30;i++) collectPortfolioItems(a.opt(i),out,base);
+        } else if (node instanceof JSONObject) {
+            JSONObject o=(JSONObject)node;
+            String type=valueOf(o.opt("@type")).toLowerCase(Locale.ROOT);
+            if (type.contains("creativework") || type.contains("visualartwork") || type.contains("videoobject") || type.contains("imageobject")) {
+                String title=first(o,"name","headline");
+                String description=first(o,"description","abstract");
+                String url=first(o,"contentUrl","url","image");
+                String kind=type.contains("video")?"video":"image";
+                String poster=valueOf(o.opt("thumbnailUrl"));
+                String resolved=resolve(base.toString(),url);
+                if (!resolved.isEmpty()) {
+                    try {
+                        JSONObject item=new JSONObject();
+                        item.put("title",clean(title));item.put("description",clean(description));
+                        item.put("url",resolved);item.put("type",kind);
+                        if(!poster.isEmpty())item.put("poster",resolve(base.toString(),poster));
+                        out.put(item);
+                    } catch(Exception ignored) {}
+                }
+            }
+            java.util.Iterator<String> keys=o.keys();
+            while(keys.hasNext() && out.length()<30) collectPortfolioItems(o.opt(keys.next()),out,base);
+        }
+    }
+
+    private static boolean isVideoUrl(String url) {
+        return url.matches("(?is).*\\.(mp4|mov|m4v|webm|mkv)(?:[?#].*)?$");
+    }
+
+    private static boolean isDirectMediaUrl(String url) {
+        return url.matches("(?is).*\\.(png|jpe?g|webp|gif|avif|mp4|mov|m4v|webm|mkv)(?:[?#].*)?$");
     }
 
     private static JSONObject findPerson(Object node) {
@@ -383,6 +498,14 @@ public final class PortfolioImporter {
         if (host.equals("dribbble.com") || host.endsWith(".dribbble.com")) return "dribbble";
         if (host.equals("linkedin.com") || host.endsWith(".linkedin.com")) return "linkedin";
         if (host.equals("behance.net") || host.endsWith(".behance.net")) return "behance";
+        if (host.equals("artstation.com") || host.endsWith(".artstation.com")) return "artstation";
+        if (host.equals("contra.com") || host.endsWith(".contra.com")) return "contra";
+        if (host.equals("99designs.com") || host.endsWith(".99designs.com")) return "99designs";
+        if (host.equals("peopleperhour.com") || host.endsWith(".peopleperhour.com")) return "peopleperhour";
+        if (host.equals("malt.com") || host.endsWith(".malt.com")) return "malt";
+        if (host.equals("guru.com") || host.endsWith(".guru.com")) return "guru";
+        if (host.equals("youtube.com") || host.endsWith(".youtube.com") || host.equals("youtu.be")) return "youtube";
+        if (host.equals("vimeo.com") || host.endsWith(".vimeo.com")) return "vimeo";
         return "website";
     }
 
