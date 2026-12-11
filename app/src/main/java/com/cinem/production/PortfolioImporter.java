@@ -338,7 +338,7 @@ public final class PortfolioImporter {
     }
 
     private static String profileImageFromHtml(String html, URL base, JSONObject meta) {
-        String explicit = first(meta, "profile:image", "twitter:image", "image");
+        String explicit = first(meta, "profile:image");
         if (!explicit.isEmpty()) return resolve(base.toString(), explicit);
         Matcher tags = Pattern.compile("(?is)<img\\b[^>]*>").matcher(html);
         while (tags.find()) {
@@ -354,7 +354,7 @@ public final class PortfolioImporter {
                 if (!resolved.isEmpty()) return resolved;
             }
         }
-        return first(meta, "og:image");
+        return "";
     }
 
     private static String inferRole(String description, String title, String keywords, JSONArray skills) {
@@ -363,7 +363,7 @@ public final class PortfolioImporter {
         StringBuilder role = new StringBuilder();
         String[][] groups = {
             {"filmmaker|film maker|videographer|video production|cinematograph|director of photography|\\bdp\\b", "Filmmaker"},
-            {"motion design|motion.{0,12}designer|motion graphics|after effects", "Motion Designer"},
+            {"motion design|motion.{0,30}designer|motion graphics|after effects", "Motion Designer"},
             {"stage design|stage designer|scenograph", "Stage Designer"},
             {"environment artist|environment design|level artist", "Environment Artist"},
             {"3d artist|3d modeling|3d model|blender|maya|cinema 4d", "3D Artist"},
