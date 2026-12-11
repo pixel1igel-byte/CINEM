@@ -30,8 +30,16 @@ public class MainActivity extends Activity {
         @JavascriptInterface public boolean put(String record) { return database.put(record); }
         @JavascriptInterface public boolean remove(String id) { return database.remove(id); }
         @JavascriptInterface public boolean importBackup(String json) { return database.replaceAll(json); }
-        @JavascriptInterface public String fetchPortfolio(String url) {
-            return PortfolioImporter.importProfile(url).toString();
+        @JavascriptInterface public void importPortfolio(String url, String requestId) {
+            new Thread(() -> {
+                JSONObject result = PortfolioImporter.importProfile(url);
+                runOnUiThread(() -> {
+                    if (webView == null) return;
+                    String callback = "window.CINEM_PORTFOLIO_IMPORT_RESULT && window.CINEM_PORTFOLIO_IMPORT_RESULT(" +
+                        JSONObject.quote(requestId) + "," + result.toString() + ")";
+                    webView.evaluateJavascript(callback, null);
+                });
+            }, "CINEM-Portfolio-Import").start();
         }
         @JavascriptInterface public void downloadPortfolioMedia(String url, String mediaId) {
             new Thread(() -> {
