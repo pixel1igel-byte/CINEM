@@ -35,6 +35,12 @@ public class MainActivity extends Activity {
         getWindow().setStatusBarColor(Color.rgb(10,10,11));
         getWindow().setNavigationBarColor(Color.rgb(10,10,11));
         webView=new WebView(this); webView.setBackgroundColor(Color.rgb(10,10,11));
+        webView.setOnApplyWindowInsetsListener((view, insets) -> {
+            int top = insets.getSystemWindowInsetTop();
+            int bottom = insets.getSystemWindowInsetBottom();
+            view.setPadding(0, top, 0, bottom);
+            return insets;
+        });
         WebSettings s=webView.getSettings(); s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true);
         s.setDatabaseEnabled(true); s.setAllowFileAccess(true); s.setAllowContentAccess(false);
         s.setMediaPlaybackRequiresUserGesture(false); s.setDefaultTextEncodingName("UTF-8");
