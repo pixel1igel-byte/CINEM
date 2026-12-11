@@ -459,8 +459,10 @@ public final class PortfolioImporter {
     private static String addressOf(Object value) {
         if (value instanceof JSONObject) {
             JSONObject a=(JSONObject)value;
-            String joined=String.join(", ", new String[]{first(a,"streetAddress"),first(a,"addressLocality"),first(a,"addressRegion"),first(a,"postalCode"),first(a,"addressCountry")}.length==0?new String[0]:java.util.Arrays.stream(new String[]{first(a,"streetAddress"),first(a,"addressLocality"),first(a,"addressRegion"),first(a,"postalCode"),first(a,"addressCountry")}).filter(v->!v.isEmpty()).toArray(String[]::new));
-            return joined;
+            String[] parts={first(a,"streetAddress"),first(a,"addressLocality"),first(a,"addressRegion"),first(a,"postalCode"),first(a,"addressCountry")};
+            StringBuilder out=new StringBuilder();
+            for(String part:parts){if(part!=null&&!part.isEmpty()){if(out.length()>0)out.append(", ");out.append(part);}}
+            return out.toString();
         }
         return valueOf(value);
     }
