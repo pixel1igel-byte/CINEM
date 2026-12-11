@@ -44,7 +44,7 @@ public final class PortfolioImporter {
             }
             if ("fiverr".equals(platform)) {
                 return restricted(platform, inputUrl,
-                    "Fiverr запрещает crawlers, scrapers и автоматизированное извлечение данных. Сохрани ссылку и добавь материалы вручную либо используй разрешённый экспорт.");
+                    "Для Fiverr нужен доступ к официальному Public API: зарегистрированное приложение, OAuth 2.0 и разрешённые scopes. CINEM не делает HTML-скрейпинг этой площадки; сейчас можно сохранить ссылку и добавить экспортированные данные.");
             }
             if ("freelancer".equals(platform)) {
                 return restricted(platform, inputUrl,
