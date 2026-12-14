@@ -491,6 +491,61 @@ const SCHEMAS={
 let records=[],activeProjectId=localStorage.getItem('cinem_active_project')||null,channel='overview',taskFilter='all',mobileInContent=false,searchQuery='';
 let portfolioImportState={requestId:null,url:'',status:'idle',result:null};
 const native=!!(window.CinemNative&&CinemNative.platform()==='android-sqlite');
+const CINEM_SUPABASE_URL='https://rlbsmoxdefjqzcavpbaf.supabase.co';
+const CINEM_PUBLIC_KEY='sb_publishable_G2pryRgfoTgr56QgTWHiEg_-RfrEnd4';
+let cloudSession=null,cloudRequests=[];
+try{cloudSession=JSON.parse(localStorage.getItem('cinem_cloud_session')||'null')}catch(e){cloudSession=null}
+function cloudHeaders(json=true){return {'apikey':CINEM_PUBLIC_KEY,'Authorization':'Bearer '+(cloudSession?.access_token||CINEM_PUBLIC_KEY),...(json?{'Content-Type':'application/json'}:{})}}
+function cloudLogin(){
+ showModal('<div class="modal-head"><div><div class="page-eyebrow">CINEM / SECURE ACCESS</div><h2>Вход в облако</h2><p>Код подтверждения придёт на email администратора.</p></div><button class="close" onclick="closeModal()">'+icon('close')+'</button></div><div class="field"><label>EMAIL АДМИНИСТРАТОРА</label><input id="cloudEmail" type="email" value="olehkobernyk@gmail.com" autocomplete="email"></div><div id="cloudOtpWrap" style="display:none" class="field"><label>КОД ИЗ ПИСЬМА</label><input id="cloudOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="Введите код"></div><div id="cloudAuthError" class="notice"></div><div class="form-actions"><button class="btn primary" id="cloudAuthBtn" onclick="cloudAuthAction()">Получить код</button></div>');
+}
+async function cloudAuthAction(){
+ const email=document.getElementById('cloudEmail')?.value.trim().toLowerCase(),err=document.getElementById('cloudAuthError'),wrap=document.getElementById('cloudOtpWrap'),btn=document.getElementById('cloudAuthBtn');
+ if(!email){err.textContent='Укажи email.';return}
+ btn.disabled=true;err.textContent='Проверяем…';
+ try{
+  if(wrap.style.display==='none'){
+   const r=await fetch(CINEM_SUPABASE_URL+'/auth/v1/otp?apikey='+encodeURIComponent(CINEM_PUBLIC_KEY),{method:'POST',headers:{'Content-Type':'application/json','apikey':CINEM_PUBLIC_KEY},body:JSON.stringify({email,create_user:false})});
+   if(!r.ok)throw new Error((await r.text()).slice(0,240)||'Не удалось отправить код');
+   wrap.style.display='block';btn.textContent='Подтвердить код';err.textContent='Письмо отправлено. Введи одноразовый код из письма.';
+  }else{
+   const token=document.getElementById('cloudOtp')?.value.trim();
+   if(!token){err.textContent='Введи код из письма.';return}
+   const r=await fetch(CINEM_SUPABASE_URL+'/auth/v1/verify?apikey='+encodeURIComponent(CINEM_PUBLIC_KEY),{method:'POST',headers:{'Content-Type':'application/json','apikey':CINEM_PUBLIC_KEY},body:JSON.stringify({email,token,type:'email'})});
+   const data=await r.json();if(!r.ok||!data.access_token)throw new Error(data.msg||data.message||'Неверный или просроченный код');
+   cloudSession=data;localStorage.setItem('cinem_cloud_session',JSON.stringify(data));closeModal();clientInbox();
+  }
+ }catch(e){err.textContent=e.message||'Ошибка авторизации'}
+ finally{if(btn.isConnected)btn.disabled=false}
+}
+function cloudLogout(){cloudSession=null;cloudRequests=[];localStorage.removeItem('cinem_cloud_session');settings()}
+function makeClientLink(){
+ const p=project(),token=crypto.randomUUID(),url='https://rlbsmoxdefjqzcavpbaf.supabase.co/functions/v1/client-request?token='+token;
+ const link=url+(p?'&project='+encodeURIComponent(data(p,'name')||''):'');
+ if(native)CinemNative.copy(link);else if(navigator.clipboard?.writeText)navigator.clipboard.writeText(link).catch(()=>prompt('Скопируй ссылку',link));else prompt('Скопируй ссылку',link);
+ alert('Ссылка создана и скопирована. Отправь её клиенту.');
+}
+async function clientInbox(){
+ if(!cloudSession?.access_token){cloudLogin();return}
+ showModal('<div class="modal-head"><div><div class="page-eyebrow">CINEM / CLOUD</div><h2>Заявки клиентов</h2><p>Заявки, отправленные через публичный бриф.</p></div><button class="close" onclick="closeModal()">'+icon('close')+'</button></div><div id="cloudRequestList" class="record-list"><div class="empty">Загружаем заявки…</div></div><div class="form-actions"><button class="btn" onclick="cloudLogout()">Выйти</button><button class="btn" onclick="clientInbox()">Обновить</button></div>');
+ try{
+  const r=await fetch(CINEM_SUPABASE_URL+'/rest/v1/client_requests?select=id,project_name,project_type,description,budget_eur,preferred_tier,city,shoot_dates,client_name,client_email,client_phone,status,created_at&order=created_at.desc',{headers:cloudHeaders(false)});
+  if(!r.ok){const t=await r.text();throw new Error(r.status===401||r.status===403?'Сессия истекла или доступ не разрешён. Войди заново.':t.slice(0,220))}
+  cloudRequests=await r.json();const host=document.getElementById('cloudRequestList');if(!host)return;
+  host.innerHTML=cloudRequests.length?cloudRequests.map(q=>'<button class="library-link" data-id="'+q.id+'" onclick="showClientRequest(this.dataset.id)"><span class="record-mark">'+icon('file-text')+'</span><span class="copy"><b>'+esc(q.project_name)+'</b><small>'+esc(q.client_name)+' · '+esc(q.status)+' · €'+Number(q.budget_eur).toLocaleString('de-DE')+'</small></span>'+icon('arrow-up-right')+'</button>').join(''):'<div class="empty"><b>Пока заявок нет</b>Когда клиент отправит бриф, он появится здесь.</div>';
+ }catch(e){const host=document.getElementById('cloudRequestList');if(host)host.innerHTML='<div class="empty"><b>Не удалось загрузить</b>'+esc(e.message)+'</div>'}
+}
+function showClientRequest(idValue){
+ const q=cloudRequests.find(x=>x.id===idValue);if(!q)return;
+ const fields=[['Тип',q.project_type],['Бюджет','€'+Number(q.budget_eur).toLocaleString('de-DE')],['Уровень',q.preferred_tier],['Город',q.city],['Даты',q.shoot_dates],['Контакт',q.client_name],['Email',q.client_email],['Телефон',q.client_phone],['Статус',q.status]];
+ showModal('<div class="modal-head"><div><div class="page-eyebrow">CLIENT REQUEST</div><h2>'+esc(q.project_name)+'</h2><p>'+new Date(q.created_at).toLocaleString('ru-RU')+'</p></div><button class="close" onclick="clientInbox()">'+icon('arrow')+'</button></div><div class="detail-grid">'+fields.filter(x=>x[1]).map(x=>'<div class="detail-cell"><small>'+esc(x[0])+'</small><b>'+esc(x[1])+'</b></div>').join('')+'</div><div class="section"><div class="section-head"><h2>Описание проекта</h2></div><div class="notice">'+esc(q.description)+'</div></div><div class="field"><label>СТАТУС ЗАЯВКИ</label><select id="requestStatus"><option value="new">Новая</option><option value="reviewing">На рассмотрении</option><option value="proposal_sent">Предложение отправлено</option><option value="accepted">Принята</option><option value="rejected">Отклонена</option></select></div><div class="form-actions"><button class="btn primary" onclick="updateClientStatus(\''+q.id+'\')">Сохранить статус</button></div>');
+ document.getElementById('requestStatus').value=q.status;
+}
+async function updateClientStatus(idValue){
+ const status=document.getElementById('requestStatus')?.value;if(!status)return;
+ try{const r=await fetch(CINEM_SUPABASE_URL+'/rest/v1/client_requests?id=eq.'+encodeURIComponent(idValue),{method:'PATCH',headers:{...cloudHeaders(),'Prefer':'return=minimal'},body:JSON.stringify({status})});if(!r.ok)throw new Error((await r.text()).slice(0,220));const q=cloudRequests.find(x=>x.id===idValue);if(q)q.status=status;clientInbox()}catch(e){alert('Не удалось сохранить статус: '+e.message)}
+}
+
 const GROUPS=[
  {title:'СТУДИЯ',items:['projects','people','teams']},
  {title:'ПРОИЗВОДСТВО',items:['brief','schedule','tasks']},
@@ -882,7 +937,7 @@ function globalSearch(){
 }
 function searchEverywhere(q){const a=records.filter(r=>JSON.stringify(r.data).toLowerCase().includes(q.toLowerCase())).slice(0,25);document.getElementById('globalResults').innerHTML=q?(a.length?a.map(recordRow).join(''):empty('Совпадений нет','Попробуй другой запрос.')):''}
 function settings(){
- showModal('<div class="modal-head"><div><div class="page-eyebrow">CINEM / LOCAL SYSTEM</div><h2>Настройки</h2><p>Без аккаунта, облака и внешнего сервера.</p></div><button class="close" onclick="closeModal()">'+icon('close')+'</button></div><div class="detail-grid"><div class="detail-cell"><small>Хранилище</small><b>'+(native?'SQLite / Android':'Local Storage')+'</b></div><div class="detail-cell"><small>Записей</small><b>'+records.length+'</b></div></div><div class="notice">База находится внутри приложения. При удалении приложения Android может удалить её вместе с данными. Регулярно создавай резервные копии.</div><div class="section-head"><h2>Резервная копия</h2></div><div class="form-actions" style="justify-content:flex-start"><button class="btn primary" onclick="exportBackup()">'+icon('download')+'Экспортировать</button><button class="btn" onclick="importBackupPrompt()">'+icon('upload')+'Импортировать</button></div>');
+ showModal('<div class="modal-head"><div><div class="page-eyebrow">CINEM / SYSTEM</div><h2>Настройки</h2><p>Локальная база и облачные заявки клиентов.</p></div><button class="close" onclick="closeModal()">'+icon('close')+'</button></div><div class="detail-grid"><div class="detail-cell"><small>Локальное хранилище</small><b>'+(native?'SQLite / Android':'Local Storage')+'</b></div><div class="detail-cell"><small>Локальных записей</small><b>'+records.length+'</b></div><div class="detail-cell"><small>Облачный доступ</small><b>'+(cloudSession?.access_token?'Авторизован':'Не подключён')+'</b></div><div class="detail-cell"><small>Аккаунт</small><b>'+(esc(cloudSession?.user?.email||'—'))+'</b></div></div><div class="notice">Рабочие данные CINEM по-прежнему хранятся локально. Облачный модуль сейчас предназначен для входящих клиентских заявок и не синхронизирует всю базу.</div><div class="section-head"><h2>Клиентский портал</h2></div><div class="form-actions" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn primary" onclick="makeClientLink()">'+icon('link')+'Создать ссылку брифа</button><button class="btn" onclick="clientInbox()">'+icon('inbox')+'Заявки клиентов</button></div><div class="section-head" style="margin-top:22px"><h2>Резервная копия</h2></div><div class="form-actions" style="justify-content:flex-start"><button class="btn" onclick="exportBackup()">'+icon('download')+'Экспортировать</button><button class="btn" onclick="importBackupPrompt()">'+icon('upload')+'Импортировать</button></div>');
 }
 function exportBackup(){
  const json=JSON.stringify({app:'CINEM',version:3,createdAt:new Date().toISOString(),records},null,2);
