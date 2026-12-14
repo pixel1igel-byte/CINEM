@@ -497,7 +497,7 @@ let cloudSession=null,cloudRequests=[];
 try{cloudSession=JSON.parse(localStorage.getItem('cinem_cloud_session')||'null')}catch(e){cloudSession=null}
 function cloudHeaders(json=true){return {'apikey':CINEM_PUBLIC_KEY,'Authorization':'Bearer '+(cloudSession?.access_token||CINEM_PUBLIC_KEY),...(json?{'Content-Type':'application/json'}:{})}}
 function cloudLogin(){
- showModal('<div class="modal-head"><div><div class="page-eyebrow">CINEM / SECURE ACCESS</div><h2>Вход в облако</h2><p>Код подтверждения придёт на email администратора.</p></div><button class="close" onclick="closeModal()">'+icon('close')+'</button></div><div class="field"><label>EMAIL АДМИНИСТРАТОРА</label><input id="cloudEmail" type="email" value="olehkobernyk@gmail.com" autocomplete="email"></div><div id="cloudOtpWrap" style="display:none" class="field"><label>КОД ИЗ ПИСЬМА</label><input id="cloudOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="Введите код"></div><div id="cloudAuthError" class="notice"></div><div class="form-actions"><button class="btn primary" id="cloudAuthBtn" onclick="cloudAuthAction()">Получить код</button></div>');
+ showModal('<div class="modal-head"><div><div class="page-eyebrow">CINEM / SECURE ACCESS</div><h2>Вход в облако</h2><p>Код подтверждения придёт на email администратора.</p></div><button class="close" onclick="closeModal()">'+icon('close')+'</button></div><div class="field"><label>EMAIL АДМИНИСТРАТОРА</label><input id="cloudEmail" type="email" value="olehkobernyk@gmail.com" readonly autocomplete="email"></div><div id="cloudOtpWrap" style="display:none" class="field"><label>КОД ИЗ ПИСЬМА</label><input id="cloudOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="Введите код"></div><div id="cloudAuthError" class="notice"></div><div class="form-actions"><button class="btn primary" id="cloudAuthBtn" onclick="cloudAuthAction()">Получить код</button></div>');
 }
 async function cloudAuthAction(){
  const email=document.getElementById('cloudEmail')?.value.trim().toLowerCase(),err=document.getElementById('cloudAuthError'),wrap=document.getElementById('cloudOtpWrap'),btn=document.getElementById('cloudAuthBtn');
@@ -505,7 +505,7 @@ async function cloudAuthAction(){
  btn.disabled=true;err.textContent='Проверяем…';
  try{
   if(wrap.style.display==='none'){
-   const r=await fetch(CINEM_SUPABASE_URL+'/auth/v1/otp?apikey='+encodeURIComponent(CINEM_PUBLIC_KEY),{method:'POST',headers:{'Content-Type':'application/json','apikey':CINEM_PUBLIC_KEY},body:JSON.stringify({email,create_user:false})});
+   const r=await fetch(CINEM_SUPABASE_URL+'/auth/v1/otp?apikey='+encodeURIComponent(CINEM_PUBLIC_KEY),{method:'POST',headers:{'Content-Type':'application/json','apikey':CINEM_PUBLIC_KEY},body:JSON.stringify({email,create_user:true})});
    if(!r.ok)throw new Error((await r.text()).slice(0,240)||'Не удалось отправить код');
    wrap.style.display='block';btn.textContent='Подтвердить код';err.textContent='Письмо отправлено. Введи одноразовый код из письма.';
   }else{
